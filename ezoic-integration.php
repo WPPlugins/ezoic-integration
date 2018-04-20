@@ -1,0 +1,82 @@
+<?php
+
+/**
+ * The plugin bootstrap file
+ *
+ * This file is read by WordPress to generate the plugin information in the plugin
+ * admin area. This file also includes all of the dependencies used by the plugin,
+ * registers the activation and deactivation functions, and defines a function
+ * that starts the plugin.
+ *
+ * @link              https://ezoic.com
+ * @since             1.0.0
+ * @package           Ezoic_Integration
+ *
+ * @wordpress-plugin
+ * Plugin Name:       Ezoic Integration
+ * Description:       Easily integrate with Ezoic using wordpress with this plugin. In order to activate this plugin properly you will need an ezoic account. You can create an account here https://svc.ezoic.com/publisher.php?login
+ * Version:           1.0.0
+ * Author:            Ezoic Inc.
+ * Author URI:        https://ezoic.com/
+ * License:           GPL-2.0+
+ * License URI:       http://www.gnu.org/licenses/gpl-2.0.txt
+ * Text Domain:       ezoic-integration
+ * Domain Path:       /languages
+ */
+
+// If this file is called directly, abort.
+if ( ! defined( 'WPINC' ) ) {
+	die;
+}
+
+/**
+ * Currently plugin version.
+ * Start at version 1.0.0 and use SemVer - https://semver.org
+ * Rename this for your plugin and update it as you release new versions.
+ */
+define( 'EZOIC_INTEGRATION_VERSION', '1.0.0' );
+define( 'EZOIC__PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+
+/**
+ * The code that runs during plugin activation.
+ * This action is documented in includes/class-ezoic-integration-activator.php
+ */
+function activate_ezoic_integration() {
+	require_once plugin_dir_path( __FILE__ ) . 'includes/class-ezoic-integration-activator.php';
+	Ezoic_Integration_Activator::activate();
+}
+
+/**
+ * The code that runs during plugin deactivation.
+ * This action is documented in includes/class-ezoic-integration-deactivator.php
+ */
+function deactivate_ezoic_integration() {
+	require_once plugin_dir_path( __FILE__ ) . 'includes/class-ezoic-integration-deactivator.php';
+	Ezoic_Integration_Deactivator::deactivate();
+}
+
+register_activation_hook( __FILE__, 'activate_ezoic_integration' );
+register_deactivation_hook( __FILE__, 'deactivate_ezoic_integration' );
+
+/**
+ * The core plugin class that is used to define internationalization,
+ * admin-specific hooks, and public-facing site hooks.
+ */
+require plugin_dir_path( __FILE__ ) . 'includes/class-ezoic-integration.php';
+
+/**
+ * Begins execution of the plugin.
+ *
+ * Since everything within the plugin is registered via hooks,
+ * then kicking off the plugin from this point in the file does
+ * not affect the page life cycle.
+ *
+ * @since    1.0.0
+ */
+function run_ezoic_integration() {
+
+	$ezoic_integration = new Ezoic_Integration();
+	$ezoic_integration->run();
+
+}
+run_ezoic_integration();

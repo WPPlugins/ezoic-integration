@@ -1,0 +1,43 @@
+=== Plugin Name ===
+Contributors: ezoic
+Donate link: https://ezoic.com/
+Tags: optimization, ezoic
+Requires at least: 3.0.1
+Tested up to: 3.4
+Stable tag: 4.3
+License: GPLv2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+
+Ezoic plugin provides a simple and intuitive way to integrate with the entire Ezoic system.
+
+== Description ==
+
+Ezoic plugin is a simple way to integrate your site with the Ezoic platform.
+
+Ezoic is a platform designed to help publishers improve every visitor session by delivering a smarter combination of ad placements, layouts, and content to users as they land on their website.
+
+Ezoic is used by everyone from independent website owners to major brands. It works with any CMS, host, or configuration.
+
+For more information on the Ezoic platform and how we can optimize your sites, visit us at [https://www.ezoic.com/](https://www.ezoic.com/)
+
+== Installation ==
+
+1. Download the ezoic plugin from the wordpress plugin directory.
+2. Create an account with ezoic [here](https://svc.ezoic.com/join.php).
+3. Once you have created an account with ezoic you can activate the ezoic plugin. This will still only serve your original site and not affect anything about your sites content or ads.
+4. Once you are integrated you can now add ezoic ad placholders around your site. You will need to install the ezoic chrome extension in order to add placeholders dynamically, otherwise you will need to manually add the placeholders. We have a tutorial on how [here](https://support.ezoic.com/hc/en-us/articles/115002319872-Placeholder-Guide).
+We also have a video tutorial on how to wrap your ads 
+[youtube https://www.youtube.com/watch?v=Z2VZR6--nWU]
+As well as a tutorial on how to use our chrome extension
+[youtube https://www.youtube.com/watch?v=I1OVnZ01-1M]
+5. Once your placeholders are set you can now activate the ezoic ad tester application inside the ezoic dashboard. Ezoic will then start placing ads on your site and dynamically optimize your site for increased revenue and user experience. 
+
+
+== Frequently Asked Questions ==
+
+== Screenshots ==
+
+== Changelog ==
+
+= 1.0 =
+* Initial version 1.0 release of Ezoic Plugin.

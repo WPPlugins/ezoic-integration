@@ -1,0 +1,79 @@
+/**
+ * All of the CSS for your admin-specific functionality should be
+ * included in this file.
+ */
+
+ /**
+ * For the activation notice on the plugins page.
+ */
+.ezoic_activate {
+	min-width: 825px;
+	border: 1px solid #7fe02f;
+	padding: 5px;
+	margin: 15px 0;
+	background: #5fa624;
+	-moz-border-radius: 3px;
+	border-radius: 3px;
+	-webkit-border-radius: 3px;
+	position: relative;
+	overflow: hidden;
+}
+
+.ezoic_activate .ez_button {
+	font-weight: bold;
+	text-align: center;
+	align-content: center;
+	color: #FFF;
+	height: 100px;
+	width: 100%;
+	margin: 0;
+}
+
+.ezoic_activate .ez_button_border {
+	border: 1px solid #006699;
+	-moz-border-radius: 2px;
+	border-radius: 2px;
+	align-content: center;
+	text-align: center;
+	-webkit-border-radius: 2px;
+	background: #029DD6;
+	background-image: -webkit-gradient(linear, 0% 0, 0% 100%, from(#4c91f7), to(#0079B1));
+	background-image: -moz-linear-gradient(0% 100% 90deg, #0079B1, #4c91f7);
+}
+
+.ezoic_activate .ez_button_container {
+	display: inline-block;
+	padding: 5px;
+	align-content: center;
+	-moz-border-radius: 1px;
+	border-radius: 1px;
+	-webkit-border-radius: 1px;
+	width: 240px;
+}
+
+.ezoic_activate .ez_description {
+	position: absolute;
+	top: 10px;
+	left: 285px;
+	margin-left: 25px;
+	color: #E5F2B1;
+	font-size: 15px;
+	z-index: 1000;
+}
+
+.ezoic_activate .ez_description strong {
+	color: #FFF;
+	font-weight: normal;
+}
+
+.ezoic_activate .ez_logo {
+	position: absolute;
+	top: 5px;
+	right: 10px;
+	font-weight: bold;
+	font-size: 75px;
+	color: #ffffff;
+	font-family: 'Avenir';
+	z-index: 1;
+}
+
