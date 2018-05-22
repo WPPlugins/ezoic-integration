@@ -147,6 +147,13 @@ class Ezoic_Integration_Public {
 		global $wp;
 		$current_url = add_query_arg( $_SERVER['QUERY_STRING'], '', home_url( $wp->request ) );
 
+		//Build proper cookies for WP remote post
+		$cookies = array();
+		foreach ( $_COOKIE as $name => $value ) {
+			$cookies[] = new WP_Http_Cookie( array( 'name' => $name, 'value' => $value ) );
+		}
+		
+
 		$request_params = array_merge(array(
                 'cache_key' => $cache_key,
                 'action' => 'get-index-series',
@@ -159,7 +166,7 @@ class Ezoic_Integration_Public {
 	    	'timeout' => 45,
 	        'body' => $request_params,
             'headers' => $headers,
-            'cookies' => $_COOKIE
+            'cookies' => $cookies
         );
 
 	    return $request;
@@ -239,6 +246,10 @@ class Ezoic_Integration_Public {
 		}
 
 		if( preg_match('/(.*wp-admin.*)/', $current_url) ) {
+			return true;
+		}
+
+		if( preg_match('/(.*wp-content.*)/', $current_url) ) {
 			return true;
 		}
 
