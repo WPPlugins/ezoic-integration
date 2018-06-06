@@ -46,6 +46,12 @@ class Ezoic_Integration_Public {
 
 	private $ezHeaders;
 
+	private $startBufferLevel;
+
+	private $ezDebugParam = "ez_wp_debug";
+
+	private $isEzDebug = false;
+
 	/**
 	 * Initialize the class and set its properties.
 	 *
@@ -60,18 +66,20 @@ class Ezoic_Integration_Public {
 		$this->output = '';
 		$this->numCallbacks = 0;
 
+		if( $_GET[$ezDebugParam] == "1" ) {
+			$this->isEzDebug = true;
+		}
+
 	}
 
 	public function ez_callback($data) {
 		$this->numCallbacks++;
-		if($this->numCallbacks == 1) {
-			$data = "<!-- Start Ezoic Integration -->" . $data;
-		}
 		return $data;
 	}
 
 	public function ez_buffer_start() {
 		ob_start(array($this, "ez_callback"));
+		$this->startBufferLevel = ob_get_level();
 	}
 
 	public function ez_buffer_end() {
@@ -79,22 +87,27 @@ class Ezoic_Integration_Public {
 
 		$levels = ob_get_level();
 
-	    for ($i = 0; $i < $levels; $i++) {
+		while (ob_get_level() > $this->startBufferLevel)
+		{
+			ob_end_flush();
+		}
 
-	    	if (ob_get_length()){
-	    		$final .= ob_get_clean();
-	    	}
-
-	    }
+		$final .= ob_get_clean();
+		
+		if( $this->isEzDebug ) {
+			$final .= $this->getDebugInformation();
+		}
 
 	    $headers = getallheaders();
 
 	    if( is_admin() 
-	    	|| isset($headers['x-middleton']) 
+			|| isset($headers['x-middleton'])
+			|| $this->isSpecialContentType($headers)
 	    	|| $this->isSpecialRoute() 
 	    	|| $_SERVER['REQUEST_METHOD'] === 'POST'
 	    	|| $_SERVER['REQUEST_METHOD'] === 'PUT'
-	    	|| $_SERVER['REQUEST_METHOD'] === 'DELETE') {
+			|| $_SERVER['REQUEST_METHOD'] === 'DELETE'
+			|| $this->isEzDebug) {
 	    	//Do nothing this should just return our final content
 	    } else {
 
@@ -211,8 +224,15 @@ class Ezoic_Integration_Public {
 
 			foreach( $headers as $key => $header ) {
 				//Avoid content encoding as this will cause rendering problems
-				if( $key !== 'content-type' && $key !== 'content-encoding' && $key !== 'set-cookie' ) {
-					header($key . ': ' . $header);
+				if( $key !== 'Content-Type' && $key !== 'Content-Encoding' && $key !== 'Set-Cookie' ) {
+					if( is_array($header) ) {
+						foreach( $header as $subheader) {
+							header($key . ': ' . $subheader, false);
+						}
+					} else {
+						header($key . ': ' . $header);
+					}
+
 				}
 
 				if( $key == 'set-cookie' ) {
@@ -220,6 +240,8 @@ class Ezoic_Integration_Public {
 						header($key . ': ' . $setCookieHeader, false);
 					}
 				}
+
+				
 			}
 		}
 	}
@@ -254,6 +276,30 @@ class Ezoic_Integration_Public {
 		}
 
 		return false;
+	}
+
+	private function isSpecialContentType($headers) {
+		$contentType = $headers['Accept'];
+
+		if( is_array($contentType) ) {
+			foreach( $contentType as $name => $value ) {
+				if( $value == "application/json" ) {
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}
+
+	private function getDebugInformation() {
+		global $wp;
+		$home_url = home_url( $wp->request );
+		$buffer_num = $this->startBufferLevel;
+		$current_url = add_query_arg( $_SERVER['QUERY_STRING'], '', home_url( $wp->request ) );
+
+		$debug_content = "Home url: " . $home_url . "\n" . "Ez Buffer level: " . $buffer_num . "\n" . "Current URL : " . $current_url;
+		return "<!-- " . $debug_content . "-->";
 	}
 
 	public function ez_set_cookies() {
