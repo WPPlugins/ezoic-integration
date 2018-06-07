@@ -66,7 +66,7 @@ class Ezoic_Integration_Public {
 		$this->output = '';
 		$this->numCallbacks = 0;
 
-		if( $_GET[$ezDebugParam] == "1" ) {
+		if( isset($_GET[$this->ezDebugParam]) && $_GET[$this->ezDebugParam] == "1" ) {
 			$this->isEzDebug = true;
 		}
 
