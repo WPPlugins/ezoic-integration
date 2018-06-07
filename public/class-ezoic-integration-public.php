@@ -87,12 +87,13 @@ class Ezoic_Integration_Public {
 
 		$levels = ob_get_level();
 
-		while (ob_get_level() > $this->startBufferLevel)
-		{
-			ob_end_flush();
-		}
+	    for ($i = 0; $i < $levels; $i++) {
 
-		$final .= ob_get_clean();
+	    	if (ob_get_length()){
+	    		$final .= ob_get_clean();
+	    	}
+
+	    }
 		
 		if( $this->isEzDebug ) {
 			$final .= $this->getDebugInformation();

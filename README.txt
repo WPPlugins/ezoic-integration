@@ -45,3 +45,7 @@ As well as a tutorial on how to use our chrome extension
 = 1.0.1 =
 * Increase compatability with other wordpress plugins and templates
 * Minor fixes to special routes and cookie handling
+
+= 1.0.2 =
+* Modify output buffer access to improve reliability
+* Add debug parameters 
