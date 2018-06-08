@@ -84,6 +84,8 @@ class Ezoic_Integration_Admin {
 		global $wp;
 		$domain = home_url( $wp->request );
 
+		$domain = parse_url($domain)['host'];
+
 		$request_params = array(
             'action' => 'is-site-integrated',
             'domain' => $domain,

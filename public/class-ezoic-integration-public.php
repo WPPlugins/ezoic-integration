@@ -87,16 +87,8 @@ class Ezoic_Integration_Public {
 
 		$levels = ob_get_level();
 
-	    for ($i = 0; $i < $levels; $i++) {
-
-	    	if (ob_get_length()){
-	    		$final .= ob_get_clean();
-	    	}
-
-	    }
-		
-		if( $this->isEzDebug ) {
-			$final .= $this->getDebugInformation();
+		while( ob_get_level() >= $this->startBufferLevel ) {
+			$final .= ob_get_clean();
 		}
 
 	    $headers = getallheaders();
@@ -130,7 +122,7 @@ class Ezoic_Integration_Public {
 
 				//Replace final content with ezoic content
 				//$final = $result;
-				if( is_array($result) ) {
+				if( is_array($result) && isset($result['body']) ) {
 					$final = $result['body'];
 				} else {
 					$final = $result;
@@ -140,7 +132,11 @@ class Ezoic_Integration_Public {
 	    		$final = $final . "<!-- " . $result->get_error_message() . " -->";
 	    	}
 
-	    }
+		}
+		
+		if( $this->isEzDebug ) {
+			$final .= $this->getDebugInformation();
+		}
 
 	    echo $final;
 
@@ -168,14 +164,23 @@ class Ezoic_Integration_Public {
 		}
 		
 
-		$request_params = array_merge(array(
+		if(!empty($_GET)){
+		    $request_params = array_merge(array(
                 'cache_key' => $cache_key,
                 'action' => 'get-index-series',
-                'content_url' => $current_url
+                'content_url' => $current_url,
             ), $_GET);
+		} else {
+		    $request_params = array(
+                'cache_key' => $cache_key,
+                'action' => 'get-index-series',
+                'content_url' => $current_url,
+            );
+		}
 
-        $headers = getallheaders();
-        $headers['X-Wordpress-Integration'] = 'true';
+		$headers = getallheaders();
+		unset($headers["Content-Length"]);
+		$headers['X-Wordpress-Integration'] = 'true';
 	    $request = array(
 	    	'timeout' => 45,
 	        'body' => $request_params,
@@ -225,7 +230,7 @@ class Ezoic_Integration_Public {
 
 			foreach( $headers as $key => $header ) {
 				//Avoid content encoding as this will cause rendering problems
-				if( $key !== 'Content-Type' && $key !== 'Content-Encoding' && $key !== 'Set-Cookie' ) {
+				if( $key !== 'content-type' && $key !== 'content-encoding' && $key !== 'set-cookie' ) {
 					if( is_array($header) ) {
 						foreach( $header as $subheader) {
 							header($key . ': ' . $subheader, false);
@@ -368,7 +373,7 @@ class Ezoic_Integration_Public {
 		 * class.
 		 */
 
-		//wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/ezoic-integration-public.js', array( 'jquery' ), $this->version, false );
+		wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/ezoic-integration-public.js', array( 'jquery' ), $this->version, false );
 
 	}
 

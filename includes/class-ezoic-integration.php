@@ -191,7 +191,7 @@ class Ezoic_Integration {
 
 		//Do not run the ob end flush action as this causes an error with zlib compression
 		//Should be removed from core anyway
-		remove_action( 'shutdown', 'wp_ob_end_flush_all', 1 );
+		//remove_action( 'shutdown', 'wp_ob_end_flush_all', 1 );
 	}
 
 	/**
