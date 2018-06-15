@@ -160,7 +160,17 @@ class Ezoic_Integration_Public {
 		//Build proper cookies for WP remote post
 		$cookies = array();
 		foreach ( $_COOKIE as $name => $value ) {
-			$cookies[] = new WP_Http_Cookie( array( 'name' => $name, 'value' => $value ) );
+			if(is_array($value)) {
+				foreach( $value as $key => $inner_value ) {
+					if(is_string($inner_value)) {
+						$cookies[] = new WP_Http_Cookie( array( 'name' => $name . '[' . $key . ']', 'value' => $inner_value ) );
+					}
+				}
+			} else {
+				if(is_string($value)) {
+					$cookies[] = new WP_Http_Cookie( array( 'name' => $name, 'value' => $value ) );
+				}
+			}
 		}
 		
 
@@ -285,14 +295,17 @@ class Ezoic_Integration_Public {
 	}
 
 	private function isSpecialContentType($headers) {
-		$contentType = $headers['Accept'];
+		if(isset($headers['Accept'])) {
+			$contentType = $headers['Accept'];
 
-		if( is_array($contentType) ) {
-			foreach( $contentType as $name => $value ) {
-				if( $value == "application/json" ) {
-					return true;
+			if( is_array($contentType) ) {
+				foreach( $contentType as $name => $value ) {
+					if( $value == "application/json" ) {
+						return true;
+					}
 				}
 			}
+
 		}
 
 		return false;
@@ -373,7 +386,7 @@ class Ezoic_Integration_Public {
 		 * class.
 		 */
 
-		wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/ezoic-integration-public.js', array( 'jquery' ), $this->version, false );
+		//wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/ezoic-integration-public.js', array( 'jquery' ), $this->version, false );
 
 	}
 

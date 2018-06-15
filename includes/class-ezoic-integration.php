@@ -153,7 +153,6 @@ class Ezoic_Integration {
 		$plugin_i18n = new Ezoic_Integration_i18n();
 
 		$this->loader->add_action( 'plugins_loaded', $plugin_i18n, 'load_plugin_textdomain' );
-
 	}
 
 	/**
@@ -168,7 +167,6 @@ class Ezoic_Integration {
 		$plugin_admin = new Ezoic_Integration_Admin( $this->get_plugin_name(), $this->get_version() );
 
 		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_styles' );
-		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_scripts' );
 		$this->loader->add_action( 'admin_notices', $plugin_admin, 'display_notice' );
 
 	}
@@ -185,13 +183,8 @@ class Ezoic_Integration {
 		$plugin_public = new Ezoic_Integration_Public( $this->get_plugin_name(), $this->get_version() );
 
 		$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_styles' );
-		$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_scripts' );
 		$this->loader->add_action( 'plugins_loaded', $plugin_public, 'ez_buffer_start', 0);
 		$this->loader->add_action( 'shutdown' , $plugin_public, 'ez_buffer_end', 0);
-
-		//Do not run the ob end flush action as this causes an error with zlib compression
-		//Should be removed from core anyway
-		//remove_action( 'shutdown', 'wp_ob_end_flush_all', 1 );
 	}
 
 	/**

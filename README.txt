@@ -49,3 +49,6 @@ As well as a tutorial on how to use our chrome extension
 = 1.0.2 =
 * Modify output buffer access to improve reliability
 * Add debug parameters 
+
+= 1.0.6 = 
+* Handle cookie arrays
