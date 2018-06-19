@@ -22,63 +22,63 @@
  */
 class Ezoic_Integration_Activator {
 
-	/**
-	 * Short Description. (use period)
-	 *
-	 * Long Description.
-	 *
-	 * @since    1.0.0
-	 */
+	// /**
+	//  * Short Description. (use period)
+	//  *
+	//  * Long Description.
+	//  *
+	//  * @since    1.0.0
+	//  */
 	public static function activate() {
-		//Find all plugins
-		// Check if get_plugins() function exists. This is required on the front end of the
-		// site, since it is in a file that is normally only loaded in the admin.
-		// if ( ! function_exists( 'get_plugins' ) ) {
-		// 	require_once ABSPATH . 'wp-admin/includes/plugin.php';
-		// }
+	// 	//Find all plugins
+	// 	// Check if get_plugins() function exists. This is required on the front end of the
+	// 	// site, since it is in a file that is normally only loaded in the admin.
+	// 	if ( ! function_exists( 'get_plugins' ) ) {
+	// 		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+	// 	}
 
-		// $data = array();
+	// 	$data = array();
 
-		// $data['plugins'] = get_plugins();
+	// 	$data['plugins'] = get_plugins();
 		
-		// $data['php_version'] = phpversion();
+	// 	$data['php_version'] = phpversion();
 
-		// //Get const info
-		// $data['defined_consts'] = get_defined_constants (true);
+	// 	//Get const info
+	// 	$data['defined_consts'] = get_defined_constants (true);
 
-		// //Find the server type
-		// if ( isset( $_SERVER['SERVER_SOFTWARE'] ) ) { // WPCS: input var ok
-		// 	$server = explode( ' ', wp_unslash( $_SERVER['SERVER_SOFTWARE'] ) ); // WPCS: sanitization ok, input var ok
-		// 	$server = explode( '/', reset( $server ) );
-		// } else {
-		// 	$server = array( '' );
-		// }
+	// 	//Find the server type
+	// 	if ( isset( $_SERVER['SERVER_SOFTWARE'] ) ) { // WPCS: input var ok
+	// 		$server = explode( ' ', wp_unslash( $_SERVER['SERVER_SOFTWARE'] ) ); // WPCS: sanitization ok, input var ok
+	// 		$server = explode( '/', reset( $server ) );
+	// 	} else {
+	// 		$server = array( '' );
+	// 	}
 
-		// if ( isset( $server[1] ) ) {
-		// 	$server_version = $server[1];
-		// } else {
-		// 	$server_version = null;
-		// }
+	// 	if ( isset( $server[1] ) ) {
+	// 		$server_version = $server[1];
+	// 	} else {
+	// 		$server_version = null;
+	// 	}
 
-		// if ( isset( $_SERVER['SERVER_ADDR'] ) ) { // WPCS: input var ok
-		// 	$address = wp_unslash( $_SERVER['SERVER_ADDR'] ); // WPCS: sanitization ok, input var ok
-		// } else {
-		// 	$address = null;
-		// }
+	// 	if ( isset( $_SERVER['SERVER_ADDR'] ) ) { // WPCS: input var ok
+	// 		$address = wp_unslash( $_SERVER['SERVER_ADDR'] ); // WPCS: sanitization ok, input var ok
+	// 	} else {
+	// 		$address = null;
+	// 	}
 
-		// $data['server'] = array(
-		// 	'name'    => $server[0],
-		// 	'version' => $server_version,
-		// 	'address' => $address,
-		// 	'host'    => null,
-		// 	'OS'      => null,
-		// );		
+	// 	$data['server'] = array(
+	// 		'name'    => $server[0],
+	// 		'version' => $server_version,
+	// 		'address' => $address,
+	// 		'host'    => null,
+	// 		'OS'      => null,
+	// 	);		
 		
-		// //Is Activation
-		// $isActivation = true;
+	// 	//Is Activation
+	// 	$isActivation = true;
 
-		// //Gather debug information
-		// $this->storeDebugInfo($this->buildIntegrationCheckEzoicRequest($data, $isActivated));
+	// 	//Gather debug information
+	// 	$this->storeDebugInfo($this->buildIntegrationCheckEzoicRequest($data, $isActivated));
 	}
 
 	// private function getServerAddress() {
@@ -90,12 +90,19 @@ class Ezoic_Integration_Activator {
 	// 	global $wp;
 	// 	$domain = home_url( $wp->request );
 
-	// 	$domain = parse_url($domain)['host'];
+	// 	$parsed_domain = parse_url($domain);
+
+	// 	if( isset($parsed_domain['host']) ) {
+	// 		$domain = $parsed_domain['host'];
+	// 	} else {
+	// 		$domain = "error getting host";
+	// 	}
 
 	// 	$request_params = array(
     //         'action' => 'activate-store-debug',
 	// 		'domain' => $domain,
 	// 		'debug_information' => print_r($debug_data_array, true),
+	// 		'time' => now(),
     //         'auth_token' => 'ez5Y42xmzi8ypZuCR521vngJrQLmzmVhV8cSGKkXn8meI94t8FcVHi48nJz',
     //     );
 

@@ -115,7 +115,7 @@ class Ezoic_Integration_Public {
 	    		$result = $this->getNonCachedContentEzoicResponse($final, $request);
 	    	}
 
-	    	if( !is_wp_error($result) ) {
+	    	if( !is_wp_error($result) || $this->isBadRequestCode($request) ) {
 			   	//Get headers and add them to the response
 				$this->ezHeaders = wp_remote_retrieve_headers( $result );
 				$this->alter_response_headers();
@@ -142,6 +142,14 @@ class Ezoic_Integration_Public {
 
 	    //End buffer and return final content.
 		//ob_end_flush();
+	}
+
+	private function isBadResponseCode( $result ) {
+		if( $result['response']['code'] != 200 ) {
+			return true;
+		}
+
+		return false;
 	}
 
 	private function nonValidCachedContent( $result ) {
@@ -252,12 +260,12 @@ class Ezoic_Integration_Public {
 				}
 
 				if( $key == 'set-cookie' ) {
-					foreach( $header as $setCookieHeader) {
-						header($key . ': ' . $setCookieHeader, false);
+					if( is_array($header) ) {
+						foreach( $header as $setCookieHeader) {
+							header($key . ': ' . $setCookieHeader, false);
+						}
 					}
 				}
-
-				
 			}
 		}
 	}
