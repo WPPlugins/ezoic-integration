@@ -2,7 +2,7 @@
 Contributors: ezoic
 Donate link: https://ezoic.com/
 Tags: optimization, ezoic
-Requires at least: 3.0.1
+Requires at least: 4.3
 Tested up to: 4.9.6
 Stable tag: 4.3
 License: GPLv2 or later
@@ -57,3 +57,6 @@ As well as a tutorial on how to use our chrome extension
 = 1.0.8 =
 * refactor all code
 * handle request and response headers in more robust manner 
+
+= 1.0.9 =
+* reduce timeout to 5 seconds

@@ -141,7 +141,7 @@ class Ezoic_Request_Data {
 		unset($this->req_headers["Content-Length"]);
 		$this->req_headers['X-Wordpress-Integration'] = 'true';
 	    $request = array(
-	    	'timeout' => 45,
+	    	'timeout' => 5,
 	        'body' => $request_params,
             'headers' => $this->req_headers,
             'cookies' => $this->buildCookiesForRequest(),
