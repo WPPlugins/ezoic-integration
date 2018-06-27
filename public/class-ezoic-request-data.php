@@ -143,7 +143,7 @@ class Ezoic_Request_Data {
 	    $request = array(
 	    	'timeout' => 5,
 	        'body' => $request_params,
-            'headers' => $this->req_headers,
+            'headers' => array('X-Wordpress-Integration' => 'true'),
             'cookies' => $this->buildCookiesForRequest(),
         );
 

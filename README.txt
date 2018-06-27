@@ -60,3 +60,6 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.0.9 =
 * reduce timeout to 5 seconds
+
+= 1.0.10 = 
+* correct headers sent to ezoic
