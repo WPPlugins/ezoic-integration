@@ -35,7 +35,9 @@ class Ezoic_Response_Data {
     }
  
     public function HandleEzoicResponse( $final , $response ) {
-        if( !is_wp_error($response) ) {
+        if( !is_wp_error($response) && isset($response ['response']) && 
+		isset($response ['response']['code']) && 
+		$response['response']['code'] == 200 ) {
                 //Get headers and add them to the response
             $this->ezHeaders = wp_remote_retrieve_headers( $response );
             $this->alterResponseHeaders();

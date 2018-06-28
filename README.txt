@@ -63,3 +63,6 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.0.10 = 
 * correct headers sent to ezoic
+
+= 1.0.11 =
+* return base content when receive non 200 from ezoic
