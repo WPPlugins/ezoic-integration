@@ -66,3 +66,6 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.0.11 =
 * return base content when receive non 200 from ezoic
+
+= 1.0.12 =
+* handle wp error case and bad response code case differently

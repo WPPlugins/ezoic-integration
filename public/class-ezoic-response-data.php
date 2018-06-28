@@ -35,8 +35,8 @@ class Ezoic_Response_Data {
     }
  
     public function HandleEzoicResponse( $final , $response ) {
-        if( !is_wp_error($response) && isset($response ['response']) && 
-		isset($response ['response']['code']) && 
+        if( !is_wp_error($response) && isset($response['response']) && 
+		isset($response['response']['code']) && 
 		$response['response']['code'] == 200 ) {
                 //Get headers and add them to the response
             $this->ezHeaders = wp_remote_retrieve_headers( $response );
@@ -50,7 +50,13 @@ class Ezoic_Response_Data {
             }
             
         } else {
-            $final = $final . "<!-- " . $response->get_error_message() . " -->";
+			if( is_wp_error($response) ) {
+				$final = $final . "<!-- " . $response->get_error_message() . " -->";
+			} elseif (isset($response['response']) && 
+						isset($response['response']['code']) && 
+						$response['response']['code'] == 200) {
+				$final = $final . "<!-- " . $response['response']['code'] . " -->";
+			}
         }
 
         return $final;
