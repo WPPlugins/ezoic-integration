@@ -9,7 +9,7 @@
  * @package    Ezoic_Integration
  * @subpackage Ezoic_Integration/includes
  */
-
+require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-ezoic-integration-endpoints.php';
 /**
  * Fired during plugin activation.
  *
@@ -29,6 +29,19 @@ class Ezoic_Integration_Activator {
 	 * @since    1.0.0
 	 */
 	public static function activate() {
+
+		//Create endpoints db table
+		$ez_endpoints  = new \Ezoic_Integration_Endpoints();
+		$sql = $ez_endpoints->GetTableCreateStatement();
+		$current_version = $ez_endpoints->GetTableVersion();
+		$installed_version = get_option('ezoic_db_option');
+
+		if( $installed_version !== $current_version ) {
+			require_once( ABSPATH . 'wp-admin/includes/upgrade.php' );
+			dbDelta( $sql );
+			update_option('ezoic_db_version', $current_version);	
+		}
+		
 		//Find all plugins
 		// Check if get_plugins() function exists. This is required on the front end of the
 		// site, since it is in a file that is normally only loaded in the admin.

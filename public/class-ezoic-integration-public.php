@@ -25,6 +25,7 @@ require_once plugin_dir_path( dirname( __FILE__ ) ) . 'public/class-ezoic-debug-
 require_once plugin_dir_path( dirname( __FILE__ ) ) . 'public/class-ezoic-request-data.php';
 require_once plugin_dir_path( dirname( __FILE__ ) ) . 'public/class-ezoic-request-filter.php';
 require_once plugin_dir_path( dirname( __FILE__ ) ) . 'public/class-ezoic-response-data.php';
+require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-ezoic-integration-endpoints.php';
 
 class Ezoic_Integration_Public {
 	/**
@@ -55,7 +56,11 @@ class Ezoic_Integration_Public {
 
 	private $ezDebugParam = "ez_wp_debug";
 
+	private $ezBustEndpointCacheParam = "ez_bust_wp_endpoint_cache";
+
 	private $isEzDebug = false;
+
+	private $isBustEndpointCache = false;
 
 	/**
 	 * Initialize the class and set its properties.
@@ -73,6 +78,10 @@ class Ezoic_Integration_Public {
 
 		if( isset($_GET[$this->ezDebugParam]) && $_GET[$this->ezDebugParam] == "1" ) {
 			$this->isEzDebug = true;
+		}
+
+		if( isset($_GET[$this->ezBustEndpointCacheParam]) && $_GET[$this->ezBustEndpointCacheParam] == "1" ) {
+			$this->isBustEndpointCache = true;
 		}
 	}
 
@@ -98,10 +107,21 @@ class Ezoic_Integration_Public {
 		$headers = getallheaders();
 
 		$ez_req_filter = new \Ezoic_Request_Filter($headers, $this->isEzDebug) ;
+		$ez_endpoints  = new \Ezoic_Integration_Endpoints();
+
+		if( $this->isBustEndpointCache ) {
+			$ez_endpoints->BustEndpointCache();
+		}
 
 	    if( $ez_req_filter->WeShouldReturnOrig() ) {
 	    	//Do nothing this should just return our final content
-	    } else {
+		} elseif( $ez_endpoints->IsEzoicEndpoint() ) {
+			//Make endpoint request here
+			$response = $ez_endpoints->GetEndpointAsset();
+			if( is_array($response) && isset($response['body']) ) {
+				$final = $response['body'];
+			}
+		} else {
 			$ez_req = new \Ezoic_Request_Data();
 			$response = $ez_req->GetContentResponseFromEzoic( $final );
 

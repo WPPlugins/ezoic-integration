@@ -76,7 +76,8 @@ class Ezoic_Request_Data {
         //Attempt to retrieve cached content
         $response = $this->getCachedContentEzoicResponse( $request );
 
-        if( is_wp_error($response) || $this->nonValidCachedContent($response) ) {
+		//Only upload non cached data on bad cache response and no wordpress error
+        if( !is_wp_error($response) && $this->nonValidCachedContent($response) ) {
             //Send content to ezoic and return back altered content
             $response = $this->getNonCachedContentEzoicResponse($final_content, $request);
         }
@@ -93,10 +94,6 @@ class Ezoic_Request_Data {
         $request['body']['request_type'] = 'cache_only';
 		$result = wp_remote_post($this->ez_request_url, $request);
 
-		if( is_wp_error($result) ) {
-			return  $result;
-		}
-
 		return $result;
 	}
 
@@ -106,10 +103,6 @@ class Ezoic_Request_Data {
 		$request['body']['request_type'] = 'with_content';
 
 		$result = wp_remote_post($this->ez_request_url, $request);
-
-		if( is_wp_error($result) ) {
-			return  $final . $result->get_error_message($result->errors[0]);
-		}
 
 		return $result;
     }
@@ -139,15 +132,34 @@ class Ezoic_Request_Data {
 		}
 
 		unset($this->req_headers["Content-Length"]);
-		$this->req_headers['X-Wordpress-Integration'] = 'true';
+        $this->req_headers['X-Wordpress-Integration'] = 'true';
+
+        //Get IP for X-Forwarded-For
+        $ip = $this->getClientIp();
+
 	    $request = array(
 	    	'timeout' => 5,
 	        'body' => $request_params,
-            'headers' => array('X-Wordpress-Integration' => 'true'),
+            'headers' => array('X-Wordpress-Integration' => 'true', 'X-Forwarded-For' => $ip),
             'cookies' => $this->buildCookiesForRequest(),
         );
 
 	    return $request;
+    }
+
+    private function getClientIp() {
+        $ip = "";
+
+        if ( ! empty( $_SERVER['HTTP_CLIENT_IP'] ) ) {
+            $ip = $_SERVER['HTTP_CLIENT_IP'];
+        } elseif ( ! empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
+            //to check ip is pass from proxy
+            $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
+        } else {
+            $ip = $_SERVER['REMOTE_ADDR'];
+        }
+
+        return $ip;
     }
 
     private function buildCookiesForRequest() {

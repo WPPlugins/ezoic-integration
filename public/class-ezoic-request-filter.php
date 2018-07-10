@@ -38,12 +38,14 @@ class Ezoic_Request_Filter {
     }
 
     private function isSpecialContentType() {
-		$contentType = $this->headers['Accept'];
+		if(isset($this->headers['Accept']) ) {
+			$contentType = $this->headers['Accept'];
 
-		if( is_array($contentType) ) {
-			foreach( $contentType as $name => $value ) {
-				if( $value == "application/json" ) {
-					return true;
+			if( is_array($contentType) ) {
+				foreach( $contentType as $name => $value ) {
+					if( $value == "application/json" ) {
+						return true;
+					}
 				}
 			}
 		}

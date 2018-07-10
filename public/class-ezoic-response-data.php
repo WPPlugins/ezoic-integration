@@ -54,7 +54,7 @@ class Ezoic_Response_Data {
 				$final = $final . "<!-- " . $response->get_error_message() . " -->";
 			} elseif (isset($response['response']) && 
 						isset($response['response']['code']) && 
-						$response['response']['code'] == 200) {
+						$response['response']['code'] != 200) {
 				$final = $final . "<!-- " . $response['response']['code'] . " -->";
 			}
         }
