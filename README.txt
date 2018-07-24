@@ -69,3 +69,9 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.0.12 =
 * handle wp error case and bad response code case differently
+
+= 1.0.13 =
+* handle specific routes for integration 
+
+= 1.0.14 =
+* fix issues with sites hosted on wordpress.com and pressable.net

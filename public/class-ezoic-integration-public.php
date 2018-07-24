@@ -62,6 +62,8 @@ class Ezoic_Integration_Public {
 
 	private $isBustEndpointCache = false;
 
+	private $isWPComSite = false;
+
 	/**
 	 * Initialize the class and set its properties.
 	 *
@@ -75,6 +77,16 @@ class Ezoic_Integration_Public {
 		$this->version = $version;
 		$this->output = '';
 		$this->numCallbacks = 0;
+
+		// Here we check if the site is hosted by pressable/wordpress.com
+		// As long as we know we're hosted by this service we can adjust for
+		// Buffer issues.
+		if (function_exists('gethostname')) {
+			$hostName = gethostname();
+			if(strpos($hostName,'pressable.net') !== false) {
+				$this->isWPComSite = true;
+			}
+		}
 
 		if( isset($_GET[$this->ezDebugParam]) && $_GET[$this->ezDebugParam] == "1" ) {
 			$this->isEzDebug = true;
@@ -97,12 +109,7 @@ class Ezoic_Integration_Public {
 
 	public function ez_buffer_end() {
 		//Gather final content from output buffer
-		$final = '';
-		$levels = ob_get_level();
-	
-		while( ob_get_level() >= $this->startBufferLevel ) {
-			$final .= ob_get_clean();
-		}
+		$final = $this->getBufferedFinalContent();
 
 		$headers = getallheaders();
 
@@ -135,6 +142,28 @@ class Ezoic_Integration_Public {
 		}
 
 	    echo $final;
+	}
+
+	private function getBufferedFinalContent() {
+		$final = "";
+		$levels = ob_get_level();
+		$outputs = array();
+
+		while( ob_get_level() >= $this->startBufferLevel ) {
+			$outputs[] =  ob_get_clean();
+		}
+		
+		//Are we hosted on pressable/wordpress.com
+		//if so, lets reverse our buffers
+		if( $this->isWPComSite ) {
+			$outputs = array_reverse($outputs);
+		}
+
+		foreach($outputs as $output) {
+			$final .= $output;
+		}
+
+		return $final;
 	}
 
 	/**
