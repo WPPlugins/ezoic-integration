@@ -75,3 +75,6 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.0.14 =
 * fix issues with sites hosted on wordpress.com and pressable.net
+
+= 1.0.15 =
+* Add defensive checks for headers and existing functions

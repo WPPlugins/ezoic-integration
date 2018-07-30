@@ -31,9 +31,15 @@ class Ezoic_Debug_Data {
 		$buffer_num = $this->startBufferLevel;
         $current_url = add_query_arg( $_SERVER['QUERY_STRING'], '', home_url( $wp->request ) );
 
-        $data = array();
-		$data['plugins'] = get_plugins();
-		$data['php_version'] = phpversion();
+		$data = array();
+
+		if(function_exists('get_plugins')) {
+			$data['plugins'] = get_plugins();
+		}
+
+		if(function_exists('phpversion')) {
+			$data['php_version'] = phpversion();
+		}
 
         $debug_content = "Home url: " . $home_url . "\n" . "Ez Buffer level: " . $buffer_num . "\n" . "Current URL : " . $current_url;
         $debug_content .= print_r($data, true);

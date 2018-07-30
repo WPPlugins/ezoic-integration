@@ -63,7 +63,7 @@ class Ezoic_Response_Data {
     }
 
     private function alterResponseHeaders() {
-		if( !is_null($this->ezHeaders) ){
+		if( !is_null($this->ezHeaders) && !headers_sent() ){
 
 			$headers = array();
 
