@@ -75,25 +75,20 @@ class Ezoic_Response_Data {
 
 			foreach( $headers as $key => $header ) {
 				//Avoid content encoding as this will cause rendering problems
-				if( $key !== 'content-type' && $key !== 'content-encoding' && $key !== 'set-cookie' ) {
-					if( is_array($header) ) {
-						foreach( $header as $subheader) {
-							header($key . ': ' . $subheader, false);
-						}
-					} else {
-						header($key . ': ' . $header);
-					}
-
+				if( $key !== 'content-type' && $key !== 'content-encoding' ) {
+					$this->handleHeaderObject($key, $header);
 				}
-
-				if( $key == 'set-cookie' ) {
-					foreach( $header as $setCookieHeader) {
-						header($key . ': ' . $setCookieHeader, false);
-					}
-				}
-
-				
 			}
+		}
+	}
+
+	private function handleHeaderObject($key, $header) {
+		if( is_array($header) ) {
+			foreach( $header as $subheader) {
+				header($key . ': ' . $subheader, false);
+			}
+		} else {
+			header($key . ': ' . $header);
 		}
 	}
 

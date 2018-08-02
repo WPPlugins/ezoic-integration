@@ -78,3 +78,6 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.0.15 =
 * Add defensive checks for headers and existing functions
+
+= 1.0.16 =
+* Add more defensive measures for non-array headers
