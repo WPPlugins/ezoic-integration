@@ -54,6 +54,24 @@ class Ezoic_Integration_Admin {
 
 	}
 
+	/**
+	 * Add settings action link to the plugins page.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param $links
+	 *
+	 * @return array
+	 */
+	public function add_action_links( $links ) {
+		$settings_link = array(
+			'<a href="https://svc.ezoic.com/publisher.php?login" target="_blank">' . __( 'Ezoic Login',
+				$this->plugin_name ) . '</a>',
+		);
+
+		return array_merge( $links, $settings_link );
+	}
+
 	public function display_notice() {
 		//Make check to internal that this publisher has the domain integrated with ezoic n shit.
 		global $hook_suffix;

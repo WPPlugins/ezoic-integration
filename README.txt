@@ -25,7 +25,7 @@ For more information on the Ezoic platform and how we can optimize your sites, v
 1. Download the ezoic plugin from the wordpress plugin directory.
 2. Create an account with ezoic [here](https://svc.ezoic.com/join.php).
 3. Once you have created an account with ezoic you can activate the ezoic plugin. This will still only serve your original site and not affect anything about your sites content or ads.
-4. Once you are integrated you can now add ezoic ad placholders around your site. You will need to install the ezoic chrome extension in order to add placeholders dynamically, otherwise you will need to manually add the placeholders. We have a tutorial on how [here](https://support.ezoic.com/hc/en-us/articles/115002319872-Placeholder-Guide).
+4. Once you are integrated you can now add ezoic ad placeholders around your site. You will need to install the ezoic chrome extension in order to add placeholders dynamically, otherwise you will need to manually add the placeholders. We have a tutorial on how [here](https://support.ezoic.com/hc/en-us/articles/115002319872-Placeholder-Guide).
 We also have a video tutorial on how to wrap your ads 
 [youtube https://www.youtube.com/watch?v=Z2VZR6--nWU]
 As well as a tutorial on how to use our chrome extension
@@ -44,7 +44,7 @@ As well as a tutorial on how to use our chrome extension
 * Initial version 1.0 release of Ezoic Plugin.
 
 = 1.0.1 =
-* Increase compatability with other wordpress plugins and templates
+* Increase compatibility with other wordpress plugins and templates
 * Minor fixes to special routes and cookie handling
 
 = 1.0.2 =
@@ -81,3 +81,7 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.0.16 =
 * Add more defensive measures for non-array headers
+
+= 1.0.17 =
+* Proper support for Ezoic endpoint content types
+* Add Ezoic Login plugin link

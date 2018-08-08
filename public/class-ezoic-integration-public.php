@@ -126,6 +126,12 @@ class Ezoic_Integration_Public {
 			//Make endpoint request here
 			$response = $ez_endpoints->GetEndpointAsset();
 			if( is_array($response) && isset($response['body']) ) {
+				$headers = wp_remote_retrieve_header( $response, 'content-type' );
+				if ( ! empty( $headers ) ) {
+					status_header( 200 );
+					header( "Content-type: {$headers}" );
+				}
+
 				$final = $response['body'];
 			}
 		} else {
@@ -152,7 +158,7 @@ class Ezoic_Integration_Public {
 		while( ob_get_level() >= $this->startBufferLevel ) {
 			$outputs[] =  ob_get_clean();
 		}
-		
+
 		//Are we hosted on pressable/wordpress.com
 		//if so, lets reverse our buffers
 		if( $this->isWPComSite ) {
