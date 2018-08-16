@@ -75,11 +75,24 @@ class Ezoic_Response_Data {
 
 			foreach( $headers as $key => $header ) {
 				//Avoid content encoding as this will cause rendering problems
-				if( $key !== 'content-type' && $key !== 'content-encoding' ) {
+				if( !$this->isBadHeader($key) ) {
 					$this->handleHeaderObject($key, $header);
 				}
 			}
 		}
+	}
+	
+	private function isBadHeader($key) {
+		return ($key == 'Content-Encoding' 
+		    || $key == 'content-encoding'
+			|| $key == 'Transfer-Encoding' 
+			|| $key == 'transfer-encoding'
+			|| $key == 'Content-Length' 
+			|| $key == 'content-length'
+			|| $key == 'Accept-Ranges' 
+			|| $key == 'accept-ranges'
+			|| $key == 'Status'
+			|| $key == 'status');
 	}
 
 	private function handleHeaderObject($key, $header) {
