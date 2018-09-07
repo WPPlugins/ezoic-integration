@@ -21,11 +21,7 @@
  * @author     Ezoic Inc. <support@ezoic.com>
  */
 
-require_once plugin_dir_path( dirname( __FILE__ ) ) . 'public/class-ezoic-debug-data.php';
-require_once plugin_dir_path( dirname( __FILE__ ) ) . 'public/class-ezoic-request-data.php';
-require_once plugin_dir_path( dirname( __FILE__ ) ) . 'public/class-ezoic-request-filter.php';
-require_once plugin_dir_path( dirname( __FILE__ ) ) . 'public/class-ezoic-response-data.php';
-require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-ezoic-integration-endpoints.php';
+require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-ezoic-integration-factory.php';
 
 class Ezoic_Integration_Public {
 	/**
@@ -78,16 +74,6 @@ class Ezoic_Integration_Public {
 		$this->output = '';
 		$this->numCallbacks = 0;
 
-		// Here we check if the site is hosted by pressable/wordpress.com
-		// As long as we know we're hosted by this service we can adjust for
-		// Buffer issues.
-		if (function_exists('gethostname')) {
-			$hostName = gethostname();
-			if(strpos($hostName,'pressable.net') !== false) {
-				$this->isWPComSite = true;
-			}
-		}
-
 		if( isset($_GET[$this->ezDebugParam]) && $_GET[$this->ezDebugParam] == "1" ) {
 			$this->isEzDebug = true;
 		}
@@ -97,79 +83,14 @@ class Ezoic_Integration_Public {
 		}
 	}
 
-	public function ez_callback($data) {
-		$this->numCallbacks++;
-		return $data;
-	}
-
 	public function ez_buffer_start() {
-		ob_start(array($this, "ez_callback"));
-		$this->startBufferLevel = ob_get_level();
+		ob_start();
 	}
-
+	
 	public function ez_buffer_end() {
-		//Gather final content from output buffer
-		$final = $this->getBufferedFinalContent();
-
-		$headers = getallheaders();
-
-		$ez_req_filter = new \Ezoic_Request_Filter($headers, $this->isEzDebug) ;
-		$ez_endpoints  = new \Ezoic_Integration_Endpoints();
-
-		if( $this->isBustEndpointCache ) {
-			$ez_endpoints->BustEndpointCache();
-		}
-
-	    if( $ez_req_filter->WeShouldReturnOrig() ) {
-	    	//Do nothing this should just return our final content
-		} elseif( $ez_endpoints->IsEzoicEndpoint() ) {
-			//Make endpoint request here
-			$response = $ez_endpoints->GetEndpointAsset();
-			if( is_array($response) && isset($response['body']) ) {
-				$headers = wp_remote_retrieve_header( $response, 'content-type' );
-				if ( ! empty( $headers ) ) {
-					status_header( 200 );
-					header( "Content-type: {$headers}" );
-				}
-
-				$final = $response['body'];
-			}
-		} else {
-			$ez_req = new \Ezoic_Request_Data();
-			$response = $ez_req->GetContentResponseFromEzoic( $final );
-
-			$ez_resp = new \Ezoic_Response_Data();
-			$final = $ez_resp->HandleEzoicResponse( $final, $response );
-		}
-		
-		if( $this->isEzDebug ) {
-			$ez_debug = new \Ezoic_Debug_Data();
-			$final .= $ez_debug->GetDebugInformation();
-		}
-
-	    echo $final;
-	}
-
-	private function getBufferedFinalContent() {
-		$final = "";
-		$levels = ob_get_level();
-		$outputs = array();
-
-		while( ob_get_level() >= $this->startBufferLevel ) {
-			$outputs[] =  ob_get_clean();
-		}
-
-		//Are we hosted on pressable/wordpress.com
-		//if so, lets reverse our buffers
-		if( $this->isWPComSite ) {
-			$outputs = array_reverse($outputs);
-		}
-
-		foreach($outputs as $output) {
-			$final .= $output;
-		}
-
-		return $final;
+		$ezoic_factory = new \Ezoic_Integration_Factory();
+		$ezoic_integrator = $ezoic_factory->NewEzoicIntegrator(\Ezoic_Cache_Type::NO_CACHE);
+		$ezoic_integrator->ApplyEzoicMiddleware();
 	}
 
 	/**

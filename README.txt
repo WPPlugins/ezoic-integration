@@ -3,7 +3,7 @@ Contributors: ezoic
 Donate link: https://ezoic.com/
 Tags: optimization, ezoic
 Requires at least: 4.3
-Tested up to: 4.9.6
+Tested up to: 4.9.8
 Stable tag: 4.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -85,3 +85,6 @@ As well as a tutorial on how to use our chrome extension
 = 1.0.17 =
 * Proper support for Ezoic endpoint content types
 * Add Ezoic Login plugin link
+
+= 1.1.0 =
+* Add support for WP Super Cache and W3 Total Cache systems

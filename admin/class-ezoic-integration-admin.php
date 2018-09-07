@@ -91,6 +91,7 @@ class Ezoic_Integration_Admin {
 				include( $file );
 			}
 		}
+
 	}
 
 	private function getServerAddress() {
