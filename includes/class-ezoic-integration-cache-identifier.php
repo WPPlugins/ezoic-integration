@@ -1,9 +1,11 @@
 <?php
+namespace Ezoic_Namespace;
 
 class Ezoic_Cache_Identity {
     const WP_SUPER_CACHE = 0;
     const W3_TOTAL_CACHE = 1;
     const UNKNOWN_CACHE = 2;
+    const WP_ROCKET_CACHE = 3;
 }
 
 class Ezoic_Cache_Type {
@@ -59,7 +61,7 @@ class Ezoic_Integration_Cache_Identifier {
     }
 
     public function GetConfig() {
-        if( file_exists($this->configPath) ) {
+        if( file_exists($this->configPath) && is_readable($this->configPath) ) {
             $cacheContent = file_get_contents($this->configPath);
             $content = json_decode($cacheContent, true);
             if(is_array($content)) {
@@ -79,7 +81,17 @@ class Ezoic_Integration_Cache_Identifier {
             return $this->determineW3TCCacheType();
         }
 
+        if( $this->cacheIdentity == Ezoic_Cache_Identity::WP_ROCKET_CACHE ) {
+            return $this->determineWPRocketCacheType();
+        }
+
         return Ezoic_Cache_Type::NO_CACHE;
+    }
+
+    private function determineWPRocketCacheType() {
+        //We will attempt to modifiy the sub htaccess file anyway,
+        //so lets just call it htaccess
+        return Ezoic_Cache_Type::HTACCESS_CACHE;
     }
 
     private function determineW3TCCacheType() {
@@ -126,6 +138,10 @@ class Ezoic_Integration_Cache_Identifier {
         if( $this->isW3TotalCache() ) {
             return Ezoic_Cache_Identity::W3_TOTAL_CACHE;
         }
+        
+        if( $this->isWPRocketCache() ) {
+            return Ezoic_Cache_Identity::WP_ROCKET_CACHE;
+        }
 
         return Ezoic_Cache_Identity::UNKNOWN_CACHE;
     }
@@ -136,7 +152,13 @@ class Ezoic_Integration_Cache_Identifier {
 
     private function isW3TotalCache() {
         $filename = WP_CONTENT_DIR . "/w3tc-config/master.php";
-        return defined( 'W3TC' ) && defined( 'W3TC_DIR' ) || file_exists( $filename );
+        return defined( 'W3TC' ) && defined( 'W3TC_DIR' ) && file_exists( $filename );
+    }
+
+    private function isWPRocketCache() {
+        return file_exists( WP_CONTENT_DIR . '/plugins/wp-rocket/inc/front/process.php' ) && 
+               file_exists( WP_CONTENT_DIR . '/plugins/wp-rocket/vendor/autoload.php' ) &&
+               defined( 'WP_ROCKET_ADVANCED_CACHE' );
     }
 
     private function determineCacheAbsolutePath() {
@@ -152,6 +174,10 @@ class Ezoic_Integration_Cache_Identifier {
             return WP_CONTENT_DIR . '/cache/page_enhanced/';
         }
 
+        if( $this->cacheIdentity == Ezoic_Cache_Identity::WP_ROCKET_CACHE ) {
+            return WP_CONTENT_DIR . '/cache/wp-rocket/';
+        }
+
         return "";
     }
 
@@ -160,9 +186,18 @@ class Ezoic_Integration_Cache_Identifier {
         //Get path to cache folder and insert out htaccess file or modify current htaccess file
         $filePath = $this->determineCacheAbsolutePath() . ".htaccess";
 
-        if($filePath == "") {
+	    if(empty($filePath) || !file_exists($filePath) || !is_writable($filePath)) {
             return;
         }
+
+	    // verify cache handler file exists
+	    if(!file_exists( WP_CONTENT_DIR . '/plugins' . '/' . EZOIC__PLUGIN_SLUG . '/ezoic-cache-handle/ezoic-handle-cache.php') ) {
+	    	self::RemoveHTACCESSFile();
+		    return;
+        }
+        
+        //Make sure we start clean
+        self::RemoveHTACCESSFile();
 
         $content = file_get_contents($filePath);
         $lineContent = preg_split("/\r\n|\n|\r/", $content);
@@ -170,14 +205,17 @@ class Ezoic_Integration_Cache_Identifier {
         $ezoicContent = array("#BEGIN_EZOIC_INTEGRATION_HTACCESS_CACHE_HANDLER",
                             '<IfModule mod_rewrite.c>',
                             '   RewriteEngine On',
-                            '   RewriteRule .* "/wp-content/plugins/ezoic-integration/ezoic-cache-handle/ezoic-handle-cache.php" [L]',
+                            '   RewriteRule .* "/wp-content/plugins/' . EZOIC__PLUGIN_SLUG . '/ezoic-cache-handle/ezoic-handle-cache.php" [L]',
                             '</IfModule>',
                             "#END_EZOIC_INTEGRATION_HTACCESS_CACHE_HANDLER");
 
         $finalLineContent = array_merge($ezoicContent, $lineContent);
         $modifiedContent = implode("\n", $finalLineContent);
 
-        file_put_contents($filePath, $modifiedContent);
+        $success = file_put_contents($filePath, $modifiedContent);
+        if( !$success ) {
+            echo "We failed to modify our HTACCESS file.";
+        }
     }
 
     public function RemoveHTACCESSFile() {
@@ -185,7 +223,7 @@ class Ezoic_Integration_Cache_Identifier {
         //see if we are the only code in the file and then remove it
         $filePath = $this->determineCacheAbsolutePath() . ".htaccess";
 
-        if($filePath == "") {
+        if(empty($filePath) || !file_exists($filePath) || !is_writable($filePath)) {
             return;
         }
 
@@ -202,6 +240,11 @@ class Ezoic_Integration_Cache_Identifier {
             }
         }
 
+        if($beginEzoicContent == 0 ) {
+            //No modification need 0th line should be php declaration
+            return;
+        }
+
         for( $i = $beginEzoicContent; $i <= $endEzoicContent; $i++ ) {
             unset($lineContent[$i]);
         }
@@ -214,20 +257,34 @@ class Ezoic_Integration_Cache_Identifier {
     public function ModifyAdvancedCache() {
         //get advanced cache file
         $advancedPath = "";
-        if( $this->cacheIdentity == \Ezoic_Cache_Identity::W3_TOTAL_CACHE ) {
+        if( $this->cacheIdentity == Ezoic_Cache_Identity::W3_TOTAL_CACHE ) {
             $advancedPath = "/plugins/w3-total-cache/wp-content";
         }
+
         $filePath = WP_CONTENT_DIR . $advancedPath . '/advanced-cache.php';
+	    if(!file_exists($filePath) || !is_writable($filePath)) {
+	    	return;
+	    }
+
+	    // verify factory file exists
+	    if(!file_exists(WP_CONTENT_DIR . '/plugins' . '/' . EZOIC__PLUGIN_SLUG. '/includes/class-ezoic-integration-factory.php') ) {
+		    self::RestoreAdvancedCache();
+		    return;
+        }
+
+        //Make sure we start clean
+        self::RestoreAdvancedCache();
+
         $content = file_get_contents($filePath);
         $lineContent = preg_split("/\r\n|\n|\r/", $content);
 
         //Insert our ezoic middleware code
         $ezoicContent = array("#BEGIN_EZOIC_INTEGRATION_PHP_CACHE_HANDLER",
-            '$ezoic_factory_file = WP_CONTENT_DIR . \'/plugins\' . \'/ezoic-integration/includes/class-ezoic-integration-factory.php\';',
+            '$ezoic_factory_file = WP_CONTENT_DIR . \'/plugins\' . \'/' . EZOIC__PLUGIN_SLUG. '/includes/class-ezoic-integration-factory.php\';',
             'if ( false == strpos( $_SERVER[\'REQUEST_URI\'], \'wp-admin\' ) && file_exists( $ezoic_factory_file ) ) {',
             '   require_once($ezoic_factory_file);',
-            '   $ezoic_factory = new \Ezoic_Integration_Factory();',
-            '   $ezoic_integrator = $ezoic_factory->NewEzoicIntegrator(\Ezoic_Cache_Type::PHP_CACHE);' ,
+            '   $ezoic_factory = new Ezoic_Namespace\Ezoic_Integration_Factory();',
+            '   $ezoic_integrator = $ezoic_factory->NewEzoicIntegrator(Ezoic_Namespace\Ezoic_Cache_Type::PHP_CACHE);' ,
             '   register_shutdown_function(array($ezoic_integrator, "ApplyEzoicMiddleware"));' ,
             "}",
             "#END_EZOIC_INTEGRATION_PHP_CACHE_HANDLER" );
@@ -236,16 +293,24 @@ class Ezoic_Integration_Cache_Identifier {
         $modifiedContent = implode("\n", $lineContent);
 
         //Dump out to advanced cache file
-        file_put_contents($filePath, $modifiedContent);
+        $success = file_put_contents($filePath, $modifiedContent);
+        if( !$success ) {
+            echo "We failed to modify our advanced Cache file.";
+        }
     }
 
     public function RestoreAdvancedCache() {
         //get advanced cache file
         $advancedPath = "";
-        if( $this->cacheIdentity == \Ezoic_Cache_Identity::W3_TOTAL_CACHE ) {
+        if( $this->cacheIdentity == Ezoic_Cache_Identity::W3_TOTAL_CACHE ) {
             $advancedPath = "/plugins/w3-total-cache/wp-content";
         }
+
         $filePath = WP_CONTENT_DIR . $advancedPath . '/advanced-cache.php';
+	    if(!file_exists($filePath) || !is_writable($filePath)) {
+		    return;
+	    }
+
         $content = file_get_contents($filePath);
         $lineContent = preg_split("/\r\n|\n|\r/", $content);
         //Find all text between #EZOIC_INTEGRATION_MODIFICATION
@@ -259,6 +324,11 @@ class Ezoic_Integration_Cache_Identifier {
             }
         }
 
+        if($beginEzoicContent == 0 ) {
+            //No modification need 0th line should be php declaration
+            return;
+        }
+
         for( $i = $beginEzoicContent; $i <= $endEzoicContent; $i++ ) {
             unset($lineContent[$i]);
         }
@@ -268,12 +338,22 @@ class Ezoic_Integration_Cache_Identifier {
         file_put_contents($filePath, $modifiedContent);
     }
 
-    public function GenerateConfig() {
-        $cacheContent = array( "cache_path" => $this->cachePath, "cache_identity" => $this->cacheIdentity );
-        $fileContents = json_encode($cacheContent);
+	public function GenerateConfig() {
+		$cacheContent = array( "cache_path" => $this->cachePath, "cache_identity" => $this->cacheIdentity );
+		$fileContents = json_encode($cacheContent);
 
-        $handle = fopen($this->configPath, 'w') or die('Cannot open file:  '.$this->configPath);
-        file_put_contents($this->configPath, $fileContents);
-    }
+		if ( ( $handle = fopen( $this->configPath, 'w' ) ) !== false ) {
+			fwrite( $handle, $fileContents );
+			fclose( $handle );
+		}
+	}
+
+	public function modifyWPSettings() {
+
+	}
+
+	public function restoreWPSettings() {
+
+	}
 
 }

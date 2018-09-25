@@ -1,11 +1,13 @@
 <?php
+namespace Ezoic_Namespace;
+
 require_once( dirname( __FILE__ ) . '/interface-ezoic-integration-response.php');
 
 class Ezoic_Integration_CURL_Response implements iEzoic_Integration_Response {
     private $ezHeaders;
 
     public function HandleEzoicResponse( $final, $response ) {
-        //echo $final;
+
         if( $response["error"] == NULL && 
             $response["status_code"] == 200  ) {
                 $this->ezHeaders = $response["headers"];

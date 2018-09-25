@@ -1,4 +1,6 @@
 <?php
+namespace Ezoic_Namespace;
+
 require_once( dirname( __FILE__ ) . '/interface-ezoic-integration-filter.php');
 
 class Ezoic_Integration_WP_Filter implements iEzoic_Integration_Filter {
@@ -59,7 +61,6 @@ class Ezoic_Integration_WP_Filter implements iEzoic_Integration_Filter {
 		} else {
 			$current_url = "";
 		}
-
 
 		if( preg_match('/(.*\/wp\/v2\/.*)/', $current_url) ) {
 			return true;

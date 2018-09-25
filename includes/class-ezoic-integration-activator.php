@@ -1,4 +1,5 @@
 <?php
+namespace Ezoic_Namespace;
 
 /**
  * Fired during plugin activation
@@ -31,8 +32,11 @@ class Ezoic_Integration_Activator {
 	 */
 	public static function activate() {
 
+		// check plugin compatibility
+		self::checkCompatibility();
+
 		//Create endpoints db table
-		$ez_endpoints  = new \Ezoic_Integration_WP_Endpoints();
+		$ez_endpoints  = new Ezoic_Integration_WP_Endpoints();
 		$sql = $ez_endpoints->GetTableCreateStatement();
 		$current_version = $ez_endpoints->GetTableVersion();
 		$installed_version = get_option('ezoic_db_option');
@@ -40,19 +44,19 @@ class Ezoic_Integration_Activator {
 		if( $installed_version !== $current_version ) {
 			require_once( ABSPATH . 'wp-admin/includes/upgrade.php' );
 			dbDelta( $sql );
-			update_option('ezoic_db_version', $current_version);	
+			update_option('ezoic_db_version', $current_version);
 		}
 
 		//Lets figure out if any caching is going on
-		$cacheIndetifier = new \Ezoic_Integration_Cache_Identifier();
+		$cacheIndetifier = new Ezoic_Integration_Cache_Identifier();
 
 		//Lets determine what kind of caching is going on
-		if( $cacheIndetifier->GetCacheType() == \Ezoic_Cache_Type::HTACCESS_CACHE ) {
+		if( $cacheIndetifier->GetCacheType() == Ezoic_Cache_Type::HTACCESS_CACHE ) {
 			//modify htaccess files
 			$cacheIndetifier->GenerateHTACCESSFile();
 			//modify php files
 			$cacheIndetifier->ModifyAdvancedCache();
-		} elseif ( $cacheIndetifier->GetCacheType() == \Ezoic_Cache_Type::PHP_CACHE ) {
+		} elseif ( $cacheIndetifier->GetCacheType() == Ezoic_Cache_Type::PHP_CACHE ) {
 			//modify htaccess files
 			$cacheIndetifier->GenerateHTACCESSFile();
 			//modify php files
@@ -64,4 +68,21 @@ class Ezoic_Integration_Activator {
 
 	}
 
+	/**
+	 * Check plugin compatibility
+	 */
+	private static function checkCompatibility() {
+
+		// Check if running on WPEngine (not supported)
+		if ( function_exists( 'is_wpe' ) ) {
+			if ( is_wpe() ) {
+				deactivate_plugins( EZOIC__PLUGIN_FILE );
+				wp_die( 'Unfortunately, the <strong>' . EZOIC__PLUGIN_NAME . ' plugin</strong> is not compatible with <strong>WPEngine</strong> and cannot be activated!<br />
+                        <a href="' . EZOIC__SITE_LOGIN . '" target="_blank">Click here to explore other integration options</a>.
+                        <br /><br /><br /><a href="' . get_admin_url( null, 'plugins.php' ) . '">&#171; Back to the WordPress Plugins page</a>' );
+
+			}
+		}
+
+	}
 }

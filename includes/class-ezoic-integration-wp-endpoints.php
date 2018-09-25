@@ -1,4 +1,5 @@
 <?php
+namespace Ezoic_Namespace;
 
 require_once( dirname( __FILE__ ) . '/interface-ezoic-integration-endpoints.php');
 /**
@@ -107,8 +108,10 @@ class Ezoic_Integration_WP_Endpoints implements iEzoic_Integration_Endpoints {
         //create endpoint request
         $request = array(
             'timeout' => 5,
-            'headers' => array('Referrer' => "{$this->protocol}://" . $_SERVER["HTTP_HOST"],
-                                'X-Forwarded-for' => $ip),
+            'headers' => array(
+	            'Referrer'        => "{$this->protocol}://" . $_SERVER["HTTP_HOST"],
+	            'X-Forwarded-for' => $ip
+            ),
         );
 
         $response = wp_remote_get("{$this->protocol}://g.ezoic.net" . $this->current_endpoint, $request);
@@ -118,7 +121,13 @@ class Ezoic_Integration_WP_Endpoints implements iEzoic_Integration_Endpoints {
             $headers = $response['headers'];
             if(!empty($headers)) {
                 status_header(200);
-                header("Content-type: {$headers}");
+                if(is_array($headers) || is_object($headers)) {
+	                foreach ( $headers as $key => $header ) {
+		                $this->handleHeaderObject( $key, $header );
+	                }
+                } else {
+	                header("Content-type: {$headers}");
+                }
             }
             return $response['body'];
         }
@@ -197,5 +206,15 @@ class Ezoic_Integration_WP_Endpoints implements iEzoic_Integration_Endpoints {
         
         $wpdb->print_error();
     }
+
+	private function handleHeaderObject($key, $header) {
+		if( is_array($header) ) {
+			foreach( $header as $subheader) {
+				header($key . ': ' . $subheader, false);
+			}
+		} else {
+			header($key . ': ' . $header);
+		}
+	}
 
 }

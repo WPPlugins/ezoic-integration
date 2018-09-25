@@ -1,4 +1,5 @@
 <?php
+namespace Ezoic_Namespace;
 
 /**
  * The public-facing functionality of the plugin.
@@ -166,7 +167,7 @@ class Ezoic_Request_Data {
 		//Build proper cookies for WP remote post
 		$cookies = array();
 		foreach ( $_COOKIE as $name => $value ) {
-			$cookies[] = new WP_Http_Cookie( array( 'name' => $name, 'value' => $value ) );
+			$cookies[] = new \WP_Http_Cookie( array( 'name' => $name, 'value' => $value ) );
         }
 
         return $cookies;

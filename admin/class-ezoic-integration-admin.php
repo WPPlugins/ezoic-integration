@@ -1,4 +1,5 @@
 <?php
+namespace Ezoic_Namespace;
 
 /**
  * The admin-specific functionality of the plugin.
@@ -65,8 +66,8 @@ class Ezoic_Integration_Admin {
 	 */
 	public function add_action_links( $links ) {
 		$settings_link = array(
-			'<a href="https://svc.ezoic.com/publisher.php?login" target="_blank">' . __( 'Ezoic Login',
-				$this->plugin_name ) . '</a>',
+			'<a href="' . EZOIC__SITE_LOGIN . '" target="_blank">' .
+			sprintf( __( '%s Login' ), EZOIC__SITE_NAME ) . '</a>',
 		);
 
 		return array_merge( $links, $settings_link );
@@ -81,7 +82,7 @@ class Ezoic_Integration_Admin {
 
 			if( $results->result === false ) {
 				$args = apply_filters( 'ezoic_view_arguments', array('type' => 'not_integrated'), 'ezoic-integration-admin' );
-				
+
 				foreach ( $args AS $key => $val ) {
 					$$key = $val;
 				}
@@ -125,7 +126,6 @@ class Ezoic_Integration_Admin {
 		$result = wp_remote_post($this->getServerAddress(), $request);
 
 		if( is_wp_error($result) ) {
-
 			return  array("result"=>false);
 		}
 

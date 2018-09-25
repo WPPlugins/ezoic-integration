@@ -1,4 +1,5 @@
 <?php
+namespace Ezoic_Namespace;
 
 /**
  * The public-facing functionality of the plugin.

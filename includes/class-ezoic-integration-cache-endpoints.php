@@ -1,4 +1,5 @@
 <?php
+namespace Ezoic_Namespace;
 
 class Ezoic_Integration_Cache_Endpoints implements iEzoic_Integration_Endpoints {
     private $endpoints;
@@ -77,7 +78,13 @@ class Ezoic_Integration_Cache_Endpoints implements iEzoic_Integration_Endpoints 
             $headers = $response['headers'];
             if(!empty($headers)) {
                 status_header(200);
-                header("Content-type: {$headers}");
+	            if(is_array($headers) || is_object($headers)) {
+		            foreach ( $headers as $key => $header ) {
+			            $this->handleHeaderObject( $key, $header );
+		            }
+	            } else {
+		            header("Content-type: {$headers}");
+	            }
             }
             return $response['body'];
         }
@@ -106,7 +113,7 @@ class Ezoic_Integration_Cache_Endpoints implements iEzoic_Integration_Endpoints 
             CURLOPT_HEADER => true
         );
 
-        $result = \Ezoic_Integration_Request_Utils::MakeCurlRequest($settings);
+        $result = Ezoic_Integration_Request_Utils::MakeCurlRequest($settings);
         var_dump($result);
         $this->endpoints = array();
 
@@ -138,11 +145,11 @@ class Ezoic_Integration_Cache_Endpoints implements iEzoic_Integration_Endpoints 
             CURLOPT_HEADER => true
         );
         
-        return \Ezoic_Integration_Request_Utils::MakeCurlRequest($settings);
+        return Ezoic_Integration_Request_Utils::MakeCurlRequest($settings);
     }
 
     private function getEndpointsFromFile() {
-        if( file_exists($this->filePath) ) {
+        if( file_exists($this->filePath) && is_readable($this->filePath) ) {
             $cacheContent = file_get_contents($this->filePath);
             $content = json_decode($cacheContent, true);
             if(is_array($content) && isset($content["cache_time"]) && isset($content["endpoints"]) ) {
@@ -161,8 +168,20 @@ class Ezoic_Integration_Cache_Endpoints implements iEzoic_Integration_Endpoints 
         $cacheContent = array( "cache_time" => $this->cacheTime, "endpoints" => $this->endpoints);
         $fileContents = json_encode($cacheContent);
 
-        $handle = fopen($this->filePath, 'w') or die('Cannot open file:  '.$this->filePath);
-        file_put_contents($this->filePath, $fileContents);
+	    if ( ( $handle = fopen( $this->filePath, 'w' ) ) !== false ) {
+		    fwrite( $handle, $fileContents );
+		    fclose( $handle );
+	    }
     }
+
+	private function handleHeaderObject($key, $header) {
+		if( is_array($header) ) {
+			foreach( $header as $subheader) {
+				header($key . ': ' . $subheader, false);
+			}
+		} else {
+			header($key . ': ' . $header);
+		}
+	}
 
 }

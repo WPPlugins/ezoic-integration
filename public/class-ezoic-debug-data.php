@@ -1,5 +1,5 @@
 <?php
-
+namespace Ezoic_Namespace;
 
 /**
  * The public-facing functionality of the plugin.
@@ -41,9 +41,10 @@ class Ezoic_Debug_Data {
 			$data['php_version'] = phpversion();
 		}
 
-        $debug_content = "Home url: " . $home_url . "\n" . "Ez Buffer level: " . $buffer_num . "\n" . "Current URL : " . $current_url;
-        $debug_content .= print_r($data, true);
-		return "<!-- " . $debug_content . "-->";
+	    $debug_content = array("Home URL" => $home_url, "Ez Buffer level" => $buffer_num, "Current URL" => $current_url);
+	    $debug_content = array_merge($debug_content, $data);
+	    return "<!-- " . print_r($debug_content, true) . "-->";
+
 	}
 
 }

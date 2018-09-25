@@ -1,4 +1,5 @@
 <?php
+namespace Ezoic_Namespace;
 
 //Request utils are meant to handle pieces of data that can be shared between any
 //Type of request being sent to ezoic. Eg. Data that can be accessed via standard
@@ -36,7 +37,7 @@ class Ezoic_Integration_Request_Utils {
        
         $header_size = curl_getinfo($curl, CURLINFO_HEADER_SIZE);
         $headers = substr($result, 0, $header_size);
-        //var_dump($headers);
+
         $finalHeaders = array();
 
         foreach (explode("\r\n", $headers) as $i => $line) {
@@ -85,10 +86,10 @@ class Ezoic_Integration_Request_Utils {
         $request_base_data["request_headers"] = getallheaders();
         $request_base_data["request_headers"]['Content-Type'] = 'text/html';
 		$resp_headers = headers_list();
-		$request_base_data["response_headers"] = \Ezoic_Integration_Request_Utils::ParseResponseHeaders($resp_headers);
+		$request_base_data["response_headers"] = Ezoic_Integration_Request_Utils::ParseResponseHeaders($resp_headers);
         $request_base_data["http_method"] = $_SERVER['REQUEST_METHOD'];
-        $request_base_data["ezoic_request_url"] = \Ezoic_Integration_Request_Utils::GetEzoicServerAddress();
-        $request_base_data["client_ip"] = \Ezoic_Integration_Request_Utils::GetClientIp();
+        $request_base_data["ezoic_request_url"] = Ezoic_Integration_Request_Utils::GetEzoicServerAddress();
+        $request_base_data["client_ip"] = Ezoic_Integration_Request_Utils::GetClientIp();
 
         if( defined('EZOIC_API_VERSION') ) {
             $request_base_data["ezoic_api_version"] = EZOIC_API_VERSION;
@@ -99,7 +100,7 @@ class Ezoic_Integration_Request_Utils {
 		if ( defined( 'EZOIC_INTEGRATION_VERSION' ) ) {
 			$request_base_data["ezoic_wp_plugin_version"] = EZOIC_INTEGRATION_VERSION;
 		} else {
-			$request_base_data["ezoic_wp_plugin_version"] = '1.1.0';
+			$request_base_data["ezoic_wp_plugin_version"] = '1.1.1';
         }
         
         return $request_base_data;

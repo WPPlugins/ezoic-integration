@@ -1,4 +1,5 @@
 <?php
+namespace Ezoic_Namespace;
 
 /**
  * The public-facing functionality of the plugin.
@@ -88,8 +89,8 @@ class Ezoic_Integration_Public {
 	}
 	
 	public function ez_buffer_end() {
-		$ezoic_factory = new \Ezoic_Integration_Factory();
-		$ezoic_integrator = $ezoic_factory->NewEzoicIntegrator(\Ezoic_Cache_Type::NO_CACHE);
+		$ezoic_factory = new Ezoic_Integration_Factory();
+		$ezoic_integrator = $ezoic_factory->NewEzoicIntegrator(Ezoic_Cache_Type::NO_CACHE);
 		$ezoic_integrator->ApplyEzoicMiddleware();
 	}
 

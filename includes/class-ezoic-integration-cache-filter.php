@@ -1,5 +1,8 @@
 <?php
+namespace Ezoic_Namespace;
+
 require_once( dirname( __FILE__ ) . '/interface-ezoic-integration-filter.php');
+
 class Ezoic_Integration_Cache_Filter implements iEzoic_Integration_Filter {
     private $isEzDebug;
     private $headers;
@@ -56,7 +59,6 @@ class Ezoic_Integration_Cache_Filter implements iEzoic_Integration_Filter {
 		} else {
 			$current_url = $_SERVER['SERVER_NAME'].$_SERVER['REQUEST_URI'];
 		}
-
 
 		if( preg_match('/(.*\/wp\/v2\/.*)/', $current_url) ) {
 			return true;

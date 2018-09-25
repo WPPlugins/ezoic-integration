@@ -1,4 +1,5 @@
 <?php
+namespace Ezoic_Namespace;
 
 /**
  * The plugin bootstrap file
@@ -14,8 +15,8 @@
  *
  * @wordpress-plugin
  * Plugin Name:       Ezoic Integration
- * Description:       Easily integrate with Ezoic using wordpress with this plugin. In order to activate this plugin properly you will need an ezoic account. You can create an account here https://svc.ezoic.com/publisher.php?login
- * Version:           1.1.0
+ * Description:       Easily integrate with Ezoic using WordPress with this plugin. In order to activate this plugin properly you will need an ezoic account. You can create an account here https://svc.ezoic.com/publisher.php?login
+ * Version:           1.1.1
  * Author:            Ezoic Inc.
  * Author URI:        https://ezoic.com/
  * License:           GPL-2.0+
@@ -30,27 +31,30 @@ if ( ! defined( 'WPINC' ) ) {
 }
 
 /**
- * Currently plugin version.
- * Start at version 1.0.0 and use SemVer - https://semver.org
- * Rename this for your plugin and update it as you release new versions.
+ * Plugin Constants
  */
-define( 'EZOIC_INTEGRATION_VERSION', '1.1.0' );
+define( 'EZOIC_INTEGRATION_VERSION', '1.1.1' );
+define( 'EZOIC__PLUGIN_NAME', 'Ezoic Integration' );
+define( 'EZOIC__PLUGIN_SLUG', dirname( plugin_basename( __FILE__ ) ) );
 define( 'EZOIC__PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+define( 'EZOIC__PLUGIN_FILE', plugin_basename( __FILE__ ) );
+
+define( 'EZOIC__SITE_NAME', 'Ezoic' );
+define( 'EZOIC__SITE_LOGIN', 'https://svc.ezoic.com/publisher.php?login' );
 
 /**
  * Current API version.
  * Starts at version 1.0.0
  * Rename this constant if we change anything about what the api accepts
  */
-define( 'EZOIC_API_VERSION', '1.0.0');
-
+define( 'EZOIC_API_VERSION', '1.0.0' );
 
 /**
  * The code that runs during plugin activation.
  * This action is documented in includes/class-ezoic-integration-activator.php
  */
 function activate_ezoic_integration() {
-	require_once plugin_dir_path( __FILE__ ) . 'includes/class-ezoic-integration-activator.php';
+	require_once EZOIC__PLUGIN_DIR . 'includes/class-ezoic-integration-activator.php';
 	Ezoic_Integration_Activator::activate();
 }
 
@@ -59,18 +63,18 @@ function activate_ezoic_integration() {
  * This action is documented in includes/class-ezoic-integration-deactivator.php
  */
 function deactivate_ezoic_integration() {
-	require_once plugin_dir_path( __FILE__ ) . 'includes/class-ezoic-integration-deactivator.php';
+	require_once EZOIC__PLUGIN_DIR . 'includes/class-ezoic-integration-deactivator.php';
 	Ezoic_Integration_Deactivator::deactivate();
 }
 
-register_activation_hook( __FILE__, 'activate_ezoic_integration' );
-register_deactivation_hook( __FILE__, 'deactivate_ezoic_integration' );
+register_activation_hook( __FILE__, 'Ezoic_Namespace\activate_ezoic_integration' );
+register_deactivation_hook( __FILE__, 'Ezoic_Namespace\deactivate_ezoic_integration' );
 
 /**
  * The core plugin class that is used to define internationalization,
  * admin-specific hooks, and public-facing site hooks.
  */
-require plugin_dir_path( __FILE__ ) . 'includes/class-ezoic-integration.php';
+require EZOIC__PLUGIN_DIR . 'includes/class-ezoic-integration.php';
 
 /**
  * Begins execution of the plugin.

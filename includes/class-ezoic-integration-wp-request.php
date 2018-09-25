@@ -1,4 +1,5 @@
 <?php
+namespace Ezoic_Namespace;
 
 require_once( dirname( __FILE__ ) . '/class-ezoic-integration-request-utils.php');
 require_once( dirname( __FILE__ ) . '/interface-ezoic-integration-request.php');
@@ -14,7 +15,7 @@ class Ezoic_Integration_WP_Request implements iEzoic_Integration_Request {
 	 * @param      string    $version    The version of this plugin.
 	 */
     public function __construct() {
-        $this->request_data = \Ezoic_Integration_Request_Utils::GetRequestBaseData();
+        $this->request_data = Ezoic_Integration_Request_Utils::GetRequestBaseData();
 	}
 
     public function GetContentResponseFromEzoic( $final_content ) {
@@ -36,8 +37,7 @@ class Ezoic_Integration_WP_Request implements iEzoic_Integration_Request {
 
     private function getCachedContentEzoicResponse( $request ) {
         $request['body']['request_type'] = 'cache_only';
-        //var_dump($request);
-		$result = wp_remote_post(\Ezoic_Integration_Request_Utils::GetEzoicServerAddress(), $request);
+		$result = wp_remote_post(Ezoic_Integration_Request_Utils::GetEzoicServerAddress(), $request);
 
 		return $result;
 	}
@@ -46,8 +46,7 @@ class Ezoic_Integration_WP_Request implements iEzoic_Integration_Request {
 		//Set content for non cached response
 		$request['body']['content'] = $final;
 		$request['body']['request_type'] = 'with_content';
-        //var_dump($request);
-		$result = wp_remote_post(\Ezoic_Integration_Request_Utils::GetEzoicServerAddress(), $request);
+		$result = wp_remote_post(Ezoic_Integration_Request_Utils::GetEzoicServerAddress(), $request);
 
 		return $result;
     }
@@ -60,7 +59,6 @@ class Ezoic_Integration_WP_Request implements iEzoic_Integration_Request {
         global $wp;
         //Form current url 
 		$current_url = add_query_arg( $_SERVER['QUERY_STRING'], '', home_url( $wp->request ) );
-        //$current_url = "http://www.tallfridges.org.uk/";
         $request_params = array(
             'cache_key' => $cache_key,
             'action' => 'get-index-series',
@@ -96,7 +94,7 @@ class Ezoic_Integration_WP_Request implements iEzoic_Integration_Request {
 		//Build proper cookies for WP remote post
 		$cookies = array();
 		foreach ( $_COOKIE as $name => $value ) {
-			$cookies[] = new WP_Http_Cookie( array( 'name' => $name, 'value' => $value ) );
+			$cookies[] = new \WP_Http_Cookie( array( 'name' => $name, 'value' => $value ) );
         }
 
         return $cookies;

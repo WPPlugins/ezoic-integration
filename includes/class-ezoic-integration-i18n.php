@@ -1,17 +1,5 @@
 <?php
-
-/**
- * Define the internationalization functionality
- *
- * Loads and defines the internationalization files for this plugin
- * so that it is ready for translation.
- *
- * @link       https://ezoic.com
- * @since      1.0.0
- *
- * @package    Ezoic_Integration
- * @subpackage Ezoic_Integration/includes
- */
+namespace Ezoic_Namespace;
 
 /**
  * Define the internationalization functionality.
@@ -26,7 +14,6 @@
  */
 class Ezoic_Integration_i18n {
 
-
 	/**
 	 * Load the plugin text domain for translation.
 	 *
@@ -35,13 +22,11 @@ class Ezoic_Integration_i18n {
 	public function load_plugin_textdomain() {
 
 		load_plugin_textdomain(
-			'ezoic-integration',
+			EZOIC__PLUGIN_SLUG,
 			false,
 			dirname( dirname( plugin_basename( __FILE__ ) ) ) . '/languages/'
 		);
 
 	}
-
-
 
 }

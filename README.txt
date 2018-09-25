@@ -88,3 +88,6 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.1.0 =
 * Add support for WP Super Cache and W3 Total Cache systems
+
+= 1.1.1 =
+* Add support for WP Rocket Cache

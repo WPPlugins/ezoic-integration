@@ -1,4 +1,6 @@
 <?php
+namespace Ezoic_Namespace;
+
 require_once( dirname( __FILE__ ) . '/interface-ezoic-integration-response.php');
 
 
@@ -13,7 +15,7 @@ class Ezoic_Integration_WP_Response implements iEzoic_Integration_Response {
 	 * @param      string    $version    The version of this plugin.
 	 */
 	public function __construct() {
-    }
+	}
  
     public function HandleEzoicResponse( $final , $response ) {
         if( !is_wp_error($response) && isset($response['response']) && 

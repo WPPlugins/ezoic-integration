@@ -1,4 +1,6 @@
 <?php
+namespace Ezoic_Namespace;
+
 require_once( dirname( __FILE__ ) . '/interface-ezoic-integration-debug.php');
 
 class Ezoic_Integration_Cache_Debug implements iEzoic_Integration_Debug {
@@ -11,7 +13,7 @@ class Ezoic_Integration_Cache_Debug implements iEzoic_Integration_Debug {
         $debug_data["main_htaccess"] = $this->getTopLevelHTACCESS();
 
         $request_params = array(
-            'cache_key' => $cache_key,
+            //'cache_key' => $cache_key,
             'action' => 'get-index-series',
             'wp_debug_info' => print_r($debug_data,true),
             'content_url' => $_SERVER['SERVER_NAME'].$_SERVER['REQUEST_URI'],
@@ -26,14 +28,17 @@ class Ezoic_Integration_Cache_Debug implements iEzoic_Integration_Debug {
             CURLOPT_URL => 'https://g.ezoic.net/wp/data.go',
             CURLOPT_TIMEOUT => 5,
             CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_HTTPHEADER => array('X-Wordpress-Integration: true', 'X-Forwarded-For' => $this->request_data["client_ip"],
-            'Content-Type: application/x-www-form-urlencoded'),
+            CURLOPT_HTTPHEADER => array(
+	            'X-Wordpress-Integration: true',
+	            'X-Forwarded-For' => Ezoic_Integration_Request_Utils::GetClientIp(),
+	            'Content-Type: application/x-www-form-urlencoded'
+            ),
             CURLOPT_POST => true,
             CURLOPT_HEADER => true,
             CURLOPT_POSTFIELDS => http_build_query($request_params)
         );
     
-        \Ezoic_Integration_Request_Utils::MakeCurlRequest($settings);
+        Ezoic_Integration_Request_Utils::MakeCurlRequest($settings);
 
         return "<!-- debug information was stored -->";
     }
@@ -47,10 +52,10 @@ class Ezoic_Integration_Cache_Debug implements iEzoic_Integration_Debug {
     }
 
     private function getConfigFileInfo() {
-        $configFile = dirname(__FILE__) . "/config/ezoic_config.json";;
+        $configFile = dirname(__FILE__) . "/config/ezoic_config.json";
         $configString = "";
 
-        if( file_exists($configFile) ) {
+        if( file_exists($configFile) && is_readable($configFile) ) {
             $cacheContent = file_get_contents($configFile);
             $content = json_decode($cacheContent, true);
             $configString .= print_r($content, true);
@@ -69,7 +74,10 @@ class Ezoic_Integration_Cache_Debug implements iEzoic_Integration_Debug {
 
         $wpContentDir = implode("/", $directories);
         $advancedCacheFile = $wpContentDir . "/advanced-cache.php";
-        echo $advancedCacheFile;
+
+        if (!file_exists($advancedCacheFile) || !is_readable($advancedCacheFile)) {
+            return "Advanced Cache File does not exist ($advancedCacheFile)";
+        }
         return file_get_contents($advancedCacheFile);
     }
 
@@ -84,7 +92,10 @@ class Ezoic_Integration_Cache_Debug implements iEzoic_Integration_Debug {
 
         $wpDir = implode("/", $directories);
         $htaccessFile = $wpDir . "/.htaccess";
-        echo $htaccessFile;
+
+        if (!file_exists($htaccessFile) || !is_readable($htaccessFile)) {
+            return "Top level htaccess does not exist ($htaccessFile)";
+        }
         return file_get_contents($htaccessFile);
     }
 
@@ -93,8 +104,12 @@ class Ezoic_Integration_Cache_Debug implements iEzoic_Integration_Debug {
         $configFile = dirname(__FILE__) . "/config/ezoic_config.json";
         $content = file_get_contents($configFile);
         $configContent = json_decode($content, true);
-        
-        $content = file_get_contents($configContent['cache_path'].'.htaccess', true);
+
+	    $htaccessFile = $configContent['cache_path'] . '.htaccess';
+	    if (!file_exists($htaccessFile) || !is_readable($htaccessFile)) {
+            return "Low level htaccess does not exist (" . $htaccessFile . ")";
+        }
+        $content = file_get_contents($htaccessFile, true);
 
         return $content;
     }

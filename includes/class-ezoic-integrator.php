@@ -1,4 +1,5 @@
 <?php
+namespace Ezoic_Namespace;
 
 class Ezoic_Integrator {
     private $ezRequest;
@@ -8,13 +9,12 @@ class Ezoic_Integrator {
     private $ezEndpoints;
     private $ezDebug;
 
-    
-    public function __construct(\iEzoic_Integration_Request $request, 
-                                \iEzoic_Integration_Response $response, 
-                                \iEzoic_Integration_Content_Collector $contentCollector, 
-                                \iEzoic_Integration_Filter $filter, 
-                                \iEzoic_Integration_Endpoints $endpoints,
-                                \iEzoic_Integration_Debug $debug ) {
+    public function __construct(iEzoic_Integration_Request $request,
+                                iEzoic_Integration_Response $response,
+                                iEzoic_Integration_Content_Collector $contentCollector,
+                                iEzoic_Integration_Filter $filter,
+                                iEzoic_Integration_Endpoints $endpoints,
+                                iEzoic_Integration_Debug $debug ) {
         $this->ezRequest = $request;
         $this->ezResponse = $response;
         $this->ezContentCollector = $contentCollector;

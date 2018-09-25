@@ -1,4 +1,5 @@
 <?php
+namespace Ezoic_Namespace;
 
 /**
  * The public-facing functionality of the plugin.
@@ -14,6 +15,7 @@ class Ezoic_Request_Filter {
 
     private $isEzDebug;
     private $headers;
+
 	/**
 	 * Initialize the class and set its properties.
 	 *
