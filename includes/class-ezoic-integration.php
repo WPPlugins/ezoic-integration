@@ -1,241 +1,236 @@
 <?php
-namespace Ezoic_Namespace;
-
-/**
- * The file that defines the core plugin class
- *
- * A class definition that includes attributes and functions used across both the
- * public-facing side of the site and the admin area.
- *
- * @link       https://ezoic.com
- * @since      1.0.0
- *
- * @package    Ezoic_Integration
- * @subpackage Ezoic_Integration/includes
- */
-
-$GLOBALS['ezoic_integration_buffer'] = '';
-
-if (!function_exists('getallheaders')) {
-    function getallheaders() {
-	    $headers = array();
-	    foreach ($_SERVER as $name => $value) {
-	        if (substr($name, 0, 5) == 'HTTP_') {
-	            $headers[str_replace(' ', '-', ucwords(strtolower(str_replace('_', ' ', substr($name, 5)))))] = $value;
-	        }
-	    }
-	    return $headers;
-    }
+namespace {
+	include_once 'include-functions.php';
 }
-/**
- * The core plugin class.
- *
- * This is used to define internationalization, admin-specific hooks, and
- * public-facing site hooks.
- *
- * Also maintains the unique identifier of this plugin as well as the current
- * version of the plugin.
- *
- * @since      1.0.0
- * @package    Ezoic_Integration
- * @subpackage Ezoic_Integration/includes
- * @author     Ezoic Inc. <support@ezoic.com>
- */
-class Ezoic_Integration {
+
+namespace Ezoic_Namespace {
 
 	/**
-	 * The loader that's responsible for maintaining and registering all hooks that power
-	 * the plugin.
+	 * The file that defines the core plugin class
 	 *
-	 * @since    1.0.0
-	 * @access   protected
-	 * @var      Ezoic_Integration_Loader    $loader    Maintains and registers all hooks for the plugin.
+	 * A class definition that includes attributes and functions used across both the
+	 * public-facing side of the site and the admin area.
+	 *
+	 * @link       https://ezoic.com
+	 * @since      1.0.0
+	 *
+	 * @package    Ezoic_Integration
+	 * @subpackage Ezoic_Integration/includes
 	 */
-	protected $loader;
+
+	$GLOBALS['ezoic_integration_buffer'] = '';
 
 	/**
-	 * The unique identifier of this plugin.
+	 * The core plugin class.
 	 *
-	 * @since    1.0.0
-	 * @access   protected
-	 * @var      string    $plugin_name    The string used to uniquely identify this plugin.
+	 * This is used to define internationalization, admin-specific hooks, and
+	 * public-facing site hooks.
+	 *
+	 * Also maintains the unique identifier of this plugin as well as the current
+	 * version of the plugin.
+	 *
+	 * @since      1.0.0
+	 * @package    Ezoic_Integration
+	 * @subpackage Ezoic_Integration/includes
+	 * @author     Ezoic Inc. <support@ezoic.com>
 	 */
-	protected $plugin_name;
+	class Ezoic_Integration {
 
-	/**
-	 * The current version of the plugin.
-	 *
-	 * @since    1.0.0
-	 * @access   protected
-	 * @var      string    $version    The current version of the plugin.
-	 */
-	protected $version;
+		/**
+		 * The loader that's responsible for maintaining and registering all hooks that power
+		 * the plugin.
+		 *
+		 * @since    1.0.0
+		 * @access   protected
+		 * @var      Ezoic_Integration_Loader $loader Maintains and registers all hooks for the plugin.
+		 */
+		protected $loader;
 
-	/**
-	 * Define the core functionality of the plugin.
-	 *
-	 * Set the plugin name and the plugin version that can be used throughout the plugin.
-	 * Load the dependencies, define the locale, and set the hooks for the admin area and
-	 * the public-facing side of the site.
-	 *
-	 * @since    1.0.0
-	 */
-	public function __construct() {
-		if ( defined( 'EZOIC_INTEGRATION_VERSION' ) ) {
-			$this->version = EZOIC_INTEGRATION_VERSION;
-		} else {
-			$this->version = '1.0.0';
+		/**
+		 * The unique identifier of this plugin.
+		 *
+		 * @since    1.0.0
+		 * @access   protected
+		 * @var      string $plugin_name The string used to uniquely identify this plugin.
+		 */
+		protected $plugin_name;
+
+		/**
+		 * The current version of the plugin.
+		 *
+		 * @since    1.0.0
+		 * @access   protected
+		 * @var      string $version The current version of the plugin.
+		 */
+		protected $version;
+
+		/**
+		 * Define the core functionality of the plugin.
+		 *
+		 * Set the plugin name and the plugin version that can be used throughout the plugin.
+		 * Load the dependencies, define the locale, and set the hooks for the admin area and
+		 * the public-facing side of the site.
+		 *
+		 * @since    1.0.0
+		 */
+		public function __construct() {
+			if ( defined( 'EZOIC_INTEGRATION_VERSION' ) ) {
+				$this->version = EZOIC_INTEGRATION_VERSION;
+			} else {
+				$this->version = '1.0.0';
+			}
+			$this->plugin_name = EZOIC__PLUGIN_SLUG;
+
+			$this->load_dependencies();
+			$this->set_locale();
+			$this->define_admin_hooks();
+			$this->define_public_hooks();
+
 		}
-		$this->plugin_name = EZOIC__PLUGIN_SLUG;
-
-		$this->load_dependencies();
-		$this->set_locale();
-		$this->define_admin_hooks();
-		$this->define_public_hooks();
-
-	}
-
-	/**
-	 * Load the required dependencies for this plugin.
-	 *
-	 * Include the following files that make up the plugin:
-	 *
-	 * - Ezoic_Integration_Loader. Orchestrates the hooks of the plugin.
-	 * - Ezoic_Integration_i18n. Defines internationalization functionality.
-	 * - Ezoic_Integration_Admin. Defines all hooks for the admin area.
-	 * - Ezoic_Integration_Public. Defines all hooks for the public side of the site.
-	 *
-	 * Create an instance of the loader which will be used to register the hooks
-	 * with WordPress.
-	 *
-	 * @since    1.0.0
-	 * @access   private
-	 */
-	private function load_dependencies() {
 
 		/**
-		 * The class responsible for orchestrating the actions and filters of the
-		 * core plugin.
+		 * Load the required dependencies for this plugin.
+		 *
+		 * Include the following files that make up the plugin:
+		 *
+		 * - Ezoic_Integration_Loader. Orchestrates the hooks of the plugin.
+		 * - Ezoic_Integration_i18n. Defines internationalization functionality.
+		 * - Ezoic_Integration_Admin. Defines all hooks for the admin area.
+		 * - Ezoic_Integration_Public. Defines all hooks for the public side of the site.
+		 *
+		 * Create an instance of the loader which will be used to register the hooks
+		 * with WordPress.
+		 *
+		 * @since    1.0.0
+		 * @access   private
 		 */
-		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-ezoic-integration-loader.php';
+		private function load_dependencies() {
+
+			/**
+			 * The class responsible for orchestrating the actions and filters of the
+			 * core plugin.
+			 */
+			require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-ezoic-integration-loader.php';
+
+			/**
+			 * The class responsible for defining internationalization functionality
+			 * of the plugin.
+			 */
+			require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-ezoic-integration-i18n.php';
+
+			/**
+			 * The class responsible for defining all actions that occur in the admin area.
+			 */
+			require_once plugin_dir_path( dirname( __FILE__ ) ) . 'admin/class-ezoic-integration-admin.php';
+
+			/**
+			 * The class responsible for defining all actions that occur in the public-facing
+			 * side of the site.
+			 */
+			require_once plugin_dir_path( dirname( __FILE__ ) ) . 'public/class-ezoic-integration-public.php';
+
+			$this->loader = new Ezoic_Integration_Loader();
+
+		}
 
 		/**
-		 * The class responsible for defining internationalization functionality
+		 * Define the locale for this plugin for internationalization.
+		 *
+		 * Uses the Ezoic_Integration_i18n class in order to set the domain and to register the hook
+		 * with WordPress.
+		 *
+		 * @since    1.0.0
+		 * @access   private
+		 */
+		private function set_locale() {
+
+			$plugin_i18n = new Ezoic_Integration_i18n();
+
+			$this->loader->add_action( 'plugins_loaded', $plugin_i18n, 'load_plugin_textdomain' );
+
+		}
+
+		/**
+		 * Register all of the hooks related to the admin area functionality
 		 * of the plugin.
+		 *
+		 * @since    1.0.0
+		 * @access   private
 		 */
-		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-ezoic-integration-i18n.php';
+		private function define_admin_hooks() {
+
+			$plugin_admin = new Ezoic_Integration_Admin( $this->get_plugin_name(), $this->get_version() );
+
+			$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_styles' );
+			$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_scripts' );
+
+			// Add Settings link to the plugin.
+			$plugin_basename = plugin_basename( plugin_dir_path( __DIR__ ) . $this->plugin_name . '.php' );
+			$this->loader->add_filter( 'plugin_action_links_' . $plugin_basename, $plugin_admin, 'add_action_links' );
+
+		}
 
 		/**
-		 * The class responsible for defining all actions that occur in the admin area.
+		 * Register all of the hooks related to the public-facing functionality
+		 * of the plugin.
+		 *
+		 * @since    1.0.0
+		 * @access   private
 		 */
-		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'admin/class-ezoic-integration-admin.php';
+		private function define_public_hooks() {
+
+			$plugin_public = new Ezoic_Integration_Public( $this->get_plugin_name(), $this->get_version() );
+
+			$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_styles' );
+			$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_scripts' );
+			$this->loader->add_action( 'plugins_loaded', $plugin_public, 'ez_buffer_start', 0 );
+			$this->loader->add_action( 'shutdown', $plugin_public, 'ez_buffer_end', 0 );
+
+			//Do not run the ob end flush action as this causes an error with zlib compression
+			//Should be removed from core anyway
+			//remove_action( 'shutdown', 'wp_ob_end_flush_all', 1 );
+		}
 
 		/**
-		 * The class responsible for defining all actions that occur in the public-facing
-		 * side of the site.
+		 * Run the loader to execute all of the hooks with WordPress.
+		 *
+		 * @since    1.0.0
 		 */
-		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'public/class-ezoic-integration-public.php';
+		public function run() {
+			$this->loader->run();
+		}
 
-		$this->loader = new Ezoic_Integration_Loader();
+		/**
+		 * The name of the plugin used to uniquely identify it within the context of
+		 * WordPress and to define internationalization functionality.
+		 *
+		 * @since     1.0.0
+		 * @return    string    The name of the plugin.
+		 */
+		public function get_plugin_name() {
+			return $this->plugin_name;
+		}
 
-	}
+		/**
+		 * The reference to the class that orchestrates the hooks with the plugin.
+		 *
+		 * @since     1.0.0
+		 * @return    Ezoic_Integration_Loader    Orchestrates the hooks of the plugin.
+		 */
+		public function get_loader() {
+			return $this->loader;
+		}
 
-	/**
-	 * Define the locale for this plugin for internationalization.
-	 *
-	 * Uses the Ezoic_Integration_i18n class in order to set the domain and to register the hook
-	 * with WordPress.
-	 *
-	 * @since    1.0.0
-	 * @access   private
-	 */
-	private function set_locale() {
+		/**
+		 * Retrieve the version number of the plugin.
+		 *
+		 * @since     1.0.0
+		 * @return    string    The version number of the plugin.
+		 */
+		public function get_version() {
+			return $this->version;
+		}
 
-		$plugin_i18n = new Ezoic_Integration_i18n();
-
-		$this->loader->add_action( 'plugins_loaded', $plugin_i18n, 'load_plugin_textdomain' );
-
-	}
-
-	/**
-	 * Register all of the hooks related to the admin area functionality
-	 * of the plugin.
-	 *
-	 * @since    1.0.0
-	 * @access   private
-	 */
-	private function define_admin_hooks() {
-
-		$plugin_admin = new Ezoic_Integration_Admin( $this->get_plugin_name(), $this->get_version() );
-
-		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_styles' );
-		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_scripts' );
-
-		// Add Settings link to the plugin.
-		$plugin_basename = plugin_basename( plugin_dir_path( __DIR__ ) . $this->plugin_name . '.php' );
-		$this->loader->add_filter( 'plugin_action_links_' . $plugin_basename, $plugin_admin, 'add_action_links' );
-
-	}
-
-	/**
-	 * Register all of the hooks related to the public-facing functionality
-	 * of the plugin.
-	 *
-	 * @since    1.0.0
-	 * @access   private
-	 */
-	private function define_public_hooks() {
-
-		$plugin_public = new Ezoic_Integration_Public( $this->get_plugin_name(), $this->get_version() );
-
-		$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_styles' );
-		$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_scripts' );
-		$this->loader->add_action( 'plugins_loaded', $plugin_public, 'ez_buffer_start', 0 );
-		$this->loader->add_action( 'shutdown', $plugin_public, 'ez_buffer_end', 0 );
-
-		//Do not run the ob end flush action as this causes an error with zlib compression
-		//Should be removed from core anyway
-		//remove_action( 'shutdown', 'wp_ob_end_flush_all', 1 );
-	}
-
-	/**
-	 * Run the loader to execute all of the hooks with WordPress.
-	 *
-	 * @since    1.0.0
-	 */
-	public function run() {
-		$this->loader->run();
-	}
-
-	/**
-	 * The name of the plugin used to uniquely identify it within the context of
-	 * WordPress and to define internationalization functionality.
-	 *
-	 * @since     1.0.0
-	 * @return    string    The name of the plugin.
-	 */
-	public function get_plugin_name() {
-		return $this->plugin_name;
-	}
-
-	/**
-	 * The reference to the class that orchestrates the hooks with the plugin.
-	 *
-	 * @since     1.0.0
-	 * @return    Ezoic_Integration_Loader    Orchestrates the hooks of the plugin.
-	 */
-	public function get_loader() {
-		return $this->loader;
-	}
-
-	/**
-	 * Retrieve the version number of the plugin.
-	 *
-	 * @since     1.0.0
-	 * @return    string    The version number of the plugin.
-	 */
-	public function get_version() {
-		return $this->version;
 	}
 
 }

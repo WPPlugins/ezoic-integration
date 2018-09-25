@@ -91,3 +91,6 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.1.1 =
 * Add support for WP Rocket Cache
+
+= 1.1.3 =
+* Plugin sync updates; Misc bug fixes
