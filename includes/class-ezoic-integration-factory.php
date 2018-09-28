@@ -85,12 +85,10 @@ namespace Ezoic_Namespace {
 		}
 
 		private function NewEzoicEndpoint() {
-			if ( $this->cacheType != Ezoic_Cache_Type::NO_CACHE ) {
-				//echo "we are cache endpoints";
-				return new Ezoic_Integration_Cache_Endpoints();
-			}
-
-			return new Ezoic_Integration_WP_Endpoints();
+			//Always use file based routes since
+			//Some database access stuff is broken on certain
+			//domains
+			return new Ezoic_Integration_Cache_Endpoints();
 		}
 	}
 
