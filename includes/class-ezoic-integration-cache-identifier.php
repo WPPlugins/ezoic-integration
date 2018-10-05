@@ -342,6 +342,10 @@ class Ezoic_Integration_Cache_Identifier {
 		$cacheContent = array( "cache_path" => $this->cachePath, "cache_identity" => $this->cacheIdentity );
 		$fileContents = json_encode($cacheContent);
 
+		if(!file_exists($this->configPath) || !is_writable($this->configPath)) {
+			return;
+		}
+
 		if ( ( $handle = fopen( $this->configPath, 'w' ) ) !== false ) {
 			fwrite( $handle, $fileContents );
 			fclose( $handle );

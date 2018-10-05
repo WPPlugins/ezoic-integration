@@ -97,3 +97,6 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.1.4 =
 * Handle case where db access does not exist
+
+= 1.1.5 =
+* Fix for internal endpoints
