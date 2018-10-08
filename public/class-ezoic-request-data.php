@@ -88,7 +88,7 @@ class Ezoic_Request_Data {
     
     private function getEzoicServerAddress() {
         $protocol = isset($_SERVER["HTTPS"]) ? 'https' : 'http';
-	    return "{$protocol}://g.ezoic.net/wp/data.go";
+	    return "https://g.ezoic.net/wp/data.go";
     }
 
     private function getCachedContentEzoicResponse( $request ) {

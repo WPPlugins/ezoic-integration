@@ -24,7 +24,7 @@ namespace Ezoic_Namespace {
 			$this->cacheTime = 86400;
 
 			$this->protocol    = isset( $_SERVER["HTTPS"] ) ? 'https' : 'http';
-			$this->request_url = "{$this->protocol}://g.ezoic.net/wp/endpoints.go";
+			$this->request_url = "https://g.ezoic.net/wp/endpoints.go";
 			$this->ip          = "";
 
 			if ( ! empty( $_SERVER['HTTP_CLIENT_IP'] ) ) {
@@ -141,7 +141,7 @@ namespace Ezoic_Namespace {
 		private function curlRequestEndpointsFromEzoic() {
 			$timeout = 5;
 
-			$url = "{$this->protocol}://g.ezoic.net" . $this->current_endpoint;
+			$url = "https://g.ezoic.net" . $this->current_endpoint;
 
 			//set endpoint headers
 			$endpoint_headers                    = $this->parseEndpointHeaders();

@@ -35,7 +35,7 @@ namespace Ezoic_Namespace {
 			$this->cacheTime = 86400;
 
 			$this->protocol    = isset( $_SERVER["HTTPS"] ) ? 'https' : 'http';
-			$this->request_url = "{$this->protocol}://g.ezoic.net/wp/endpoints.go";
+			$this->request_url = "https://g.ezoic.net/wp/endpoints.go";
 		}
 
 		public function GetTableCreateStatement() {
@@ -121,7 +121,7 @@ namespace Ezoic_Namespace {
 				'headers' => $endpoint_headers,
 			);
 
-			$response = wp_remote_get( "{$this->protocol}://g.ezoic.net" . $this->current_endpoint, $request );
+			$response = wp_remote_get( "https://g.ezoic.net" . $this->current_endpoint, $request );
 
 			if ( is_array( $response ) && isset( $response['body'] ) ) {
 				$final   = $response['body'];

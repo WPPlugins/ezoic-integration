@@ -63,7 +63,7 @@ class Ezoic_Integration_Request_Utils {
 
 	public static function GetEzoicServerAddress() {
 		$protocol = isset($_SERVER["HTTPS"]) ? 'https' : 'http';
-		return "{$protocol}://g.ezoic.net/wp/data.go";
+		return "https://g.ezoic.net/wp/data.go";
 	}
 
 	public static function GetClientIp() {

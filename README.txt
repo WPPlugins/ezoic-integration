@@ -100,3 +100,6 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.1.5 =
 * Fix for internal endpoints
+
+= 1.1.6 =
+* HTTPS support for endpoints
