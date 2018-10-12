@@ -83,7 +83,7 @@ class Ezoic_Integration_WP_Request implements iEzoic_Integration_Request {
 	    $request = array(
 	    	'timeout' => 5,
 	        'body' => $request_params,
-            'headers' => array('X-Wordpress-Integration' => 'true', 'X-Forwarded-For' => $ip),
+            'headers' => array('X-Wordpress-Integration' => 'true', 'X-Forwarded-For' => $ip, 'Expect' => ''),
             'cookies' => $this->buildCookiesForRequest(),
         );
 

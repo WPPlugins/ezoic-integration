@@ -76,6 +76,14 @@ class Ezoic_Integration_Cache_Filter implements iEzoic_Integration_Filter {
 			return true;
 		}
 
+	    if ( preg_match('/(.*wp-json.*)/', $current_url) ) {
+		    return true;
+	    }
+
+	    if ( preg_match('/sitemap(.*)\.xml/', $current_url) ) {
+		    return true;
+	    }
+
 		return false;
     }
 }

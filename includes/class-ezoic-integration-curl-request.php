@@ -48,8 +48,9 @@ class Ezoic_Integration_CURL_Request implements iEzoic_Integration_Request {
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_HTTPHEADER => array(
 	            'X-Wordpress-Integration: true',
-	            'X-Forwarded-For' => $this->request_data["client_ip"],
+	            'X-Forwarded-For: ' . $this->request_data["client_ip"],
 	            'Content-Type: application/x-www-form-urlencoded',
+	            'Expect:',
             ),
             CURLOPT_POST => true,
             CURLOPT_HEADER => true,

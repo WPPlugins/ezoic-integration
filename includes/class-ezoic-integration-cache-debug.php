@@ -30,8 +30,9 @@ class Ezoic_Integration_Cache_Debug implements iEzoic_Integration_Debug {
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_HTTPHEADER => array(
 	            'X-Wordpress-Integration: true',
-	            'X-Forwarded-For' => Ezoic_Integration_Request_Utils::GetClientIp(),
-	            'Content-Type: application/x-www-form-urlencoded'
+	            'X-Forwarded-For: ' => Ezoic_Integration_Request_Utils::GetClientIp(),
+	            'Content-Type: application/x-www-form-urlencoded',
+	            'Expect:',
             ),
             CURLOPT_POST => true,
             CURLOPT_HEADER => true,

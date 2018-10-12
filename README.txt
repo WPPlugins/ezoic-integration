@@ -103,3 +103,7 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.1.6 =
 * HTTPS support for endpoints
+
+= 1.1.7 =
+* Fix for wp-json endpoint
+* Misc header fixes/updates
