@@ -107,3 +107,6 @@ As well as a tutorial on how to use our chrome extension
 = 1.1.7 =
 * Fix for wp-json endpoint
 * Misc header fixes/updates
+
+= 1.1.8 =
+* Do not modify certain headers

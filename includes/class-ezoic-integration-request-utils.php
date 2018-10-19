@@ -15,8 +15,6 @@ class Ezoic_Integration_Request_Utils {
 			}
 		}
 
-		$modified_headers['Content-Type'] = 'text/html';
-
 		return $modified_headers;
 	}
 
