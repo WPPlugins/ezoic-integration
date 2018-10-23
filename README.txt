@@ -110,3 +110,6 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.1.8 =
 * Do not modify certain headers
+
+= 1.1.9 = 
+* fix handling certain content types

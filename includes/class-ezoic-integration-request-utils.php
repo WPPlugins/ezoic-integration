@@ -13,13 +13,20 @@ class Ezoic_Integration_Request_Utils {
 				list($headername, $headervalue) = explode(":", $header, 2);
 				$modified_headers[$headername] = $headervalue;
 			}
-		}
+        }
+
+        $modified_headers['Content-Type'] = 'text/html';
 
 		return $modified_headers;
 	}
 
-	public static function MakeCurlRequest($settings) {
-		$curl = curl_init();
+	public static function MakeCurlRequest($settings, $curl_init = null) {
+
+		if ( ! empty( $curl_init ) ) {
+			$curl = $curl_init;
+		} else {
+			$curl = curl_init();
+		}
 
 		curl_setopt_array($curl, $settings);
 
@@ -54,7 +61,10 @@ class Ezoic_Integration_Request_Utils {
 		}
 
 		$body = substr($result, $header_size);
-		curl_close($curl);
+
+		if(empty($curl_init)) {
+			curl_close($curl);
+		}
 
 		return array("body" => $body, "headers" => $finalHeaders, "status_code" => $result_http_code, "error" => $result_error);
 	}
@@ -82,7 +92,6 @@ class Ezoic_Integration_Request_Utils {
 	public static function GetRequestBaseData() {
 		$request_base_data = array();
 		$request_base_data["request_headers"] = getallheaders();
-		$request_base_data["request_headers"]['Content-Type'] = 'text/html';
 		$resp_headers = headers_list();
 		$request_base_data["response_headers"] = Ezoic_Integration_Request_Utils::ParseResponseHeaders($resp_headers);
 		$request_base_data["http_method"] = $_SERVER['REQUEST_METHOD'];

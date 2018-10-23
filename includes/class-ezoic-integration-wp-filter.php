@@ -2,6 +2,7 @@
 namespace Ezoic_Namespace;
 
 require_once( dirname( __FILE__ ) . '/interface-ezoic-integration-filter.php');
+require_once( dirname(__FILE__) . '/class-ezoic-integration-request-utils.php');
 
 class Ezoic_Integration_WP_Filter implements iEzoic_Integration_Filter {
     private $isEzDebug;
@@ -43,8 +44,35 @@ class Ezoic_Integration_WP_Filter implements iEzoic_Integration_Filter {
 			}
 		}
 
-		return false;
+		$resp_headers = headers_list();
+		$resp_headers = Ezoic_Integration_Request_Utils::ParseResponseHeaders($resp_headers);
+		$headerResponse = $this->handleContentTypeHeader($resp_headers);
+
+		return $headerResponse;
     }
+	
+	private function handleContentTypeHeader($responseHeaders) {
+			$headerText = "";
+			if(isset($responseHeaders["Content-type"])) {
+				$headerText = "Content-type";
+			} else if (isset($responseHeaders["Content-Type"])) {
+				$headerText = "Content-Type";
+			} else if (isset($responseHeaders["content-type"])) {
+				$headerText = "content-type";
+			}
+		
+			if($headerText == "") {
+				return false;
+			}
+			
+			$contentType = $responseHeaders[$headerText];
+			$parsedHeader = explode(";", $contentType);
+			if( trim($parsedHeader[0]) != "text/html" ) {
+				return true;
+			}
+
+			return false;
+	}
 
     private function isSpecialRoute() {
 		global $wp;
