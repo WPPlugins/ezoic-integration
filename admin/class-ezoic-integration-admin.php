@@ -53,6 +53,8 @@ class Ezoic_Integration_Admin {
 		$this->plugin_name = $plugin_name;
 		$this->version = $version;
 
+		$this->load_dependencies();
+
 	}
 
 	/**
@@ -66,72 +68,13 @@ class Ezoic_Integration_Admin {
 	 */
 	public function add_action_links( $links ) {
 		$settings_link = array(
+			'<a href="options-general.php?page=' . EZOIC__PLUGIN_SLUG . '">' . __( 'Settings' ) . '</a>',
 			'<a href="' . EZOIC__SITE_LOGIN . '" target="_blank">' .
 			sprintf( __( '%s Login' ), EZOIC__SITE_NAME ) . '</a>',
 		);
 
 		return array_merge( $links, $settings_link );
 	}
-
-	public function display_notice() {
-		//Make check to internal that this publisher has the domain integrated with ezoic n shit.
-		global $hook_suffix;
-
-		if ( in_array( $hook_suffix, array( 'plugins.php' ) ) ) {
-			$results = $this->getIntegrationCheckEzoicResponse($this->buildIntegrationCheckEzoicRequest());
-
-			if( $results->result === false ) {
-				$args = apply_filters( 'ezoic_view_arguments', array('type' => 'not_integrated'), 'ezoic-integration-admin' );
-
-				foreach ( $args AS $key => $val ) {
-					$$key = $val;
-				}
-
-				$file = EZOIC__PLUGIN_DIR . 'admin/partials/'. 'ezoic-integration-admin-display' . '.php';
-
-				include( $file );
-			}
-		}
-
-	}
-
-	private function getServerAddress() {
-        $protocol = isset($_SERVER["HTTPS"]) ? 'https' : 'http';
-	    return "{$protocol}://svc.ezoic.com/pub/utils/wp_integration/ezwp.php";
-	}
-
-	private function buildIntegrationCheckEzoicRequest() {
-		global $wp;
-		$domain = home_url( $wp->request );
-
-		$domain = parse_url($domain);
-		$domain = $domain['host'];
-
-		$request_params = array(
-            'action' => 'is-site-integrated',
-            'domain' => $domain,
-            'auth_token' => 'ez5Y42xmzi8ypZuCR521vngJrQLmzmVhV8cSGKkXn8meI94t8FcVHi48nJz',
-        );
-
-	    $request = array(
-	    	'timeout' => 45,
-	        'body' => $request_params,
-        );
-
-	    return $request;
-	}
-
-	private function getIntegrationCheckEzoicResponse( $request ) {
-
-		$result = wp_remote_post($this->getServerAddress(), $request);
-
-		if( is_wp_error($result) ) {
-			return  array("result"=>false);
-		}
-
-		return json_decode($result["body"]);
-	}
-
 
 	/**
 	 * Register the stylesheets for the admin area.
@@ -176,6 +119,27 @@ class Ezoic_Integration_Admin {
 		 */
 
 		//wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/ezoic-integration-admin.js', array( 'jquery' ), $this->version, false );
+
+	}
+
+	/**
+	 * Load the required dependencies for the Admin facing functionality.
+	 *
+	 * Include the following files that make up the plugin:
+	 *
+	 * - Ezoic_Integration_Admin_Settings. Registers the admin settings and page.
+	 *
+	 *
+	 * @since    1.0.0
+	 * @access   private
+	 */
+	private function load_dependencies() {
+
+		/**
+		 * The class responsible for orchestrating the actions and filters of the
+		 * core plugin.
+		 */
+		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'admin/class-ezoic-integration-settings.php';
 
 	}
 

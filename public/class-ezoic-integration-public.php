@@ -94,6 +94,13 @@ class Ezoic_Integration_Public {
 		$ezoic_integrator->ApplyEzoicMiddleware();
 	}
 
+	public function bypassCacheFilters() {
+
+		// Prevent WP-Touch Cache(s)
+		add_filter( 'wptouch_addon_cache_current_page', '__return_false', 99 );
+
+	}
+
 	/**
 	 * Register the stylesheets for the public-facing side of the site.
 	 *

@@ -30,6 +30,7 @@
 }
 
 .ezoic_activate .ez_button_border {
+	padding: 2px 12px;
 	border: 1px solid #006699;
 	-moz-border-radius: 2px;
 	border-radius: 2px;
@@ -43,12 +44,11 @@
 
 .ezoic_activate .ez_button_container {
 	display: inline-block;
-	padding: 5px;
+	padding: 3px 5px;
 	align-content: center;
 	-moz-border-radius: 1px;
 	border-radius: 1px;
 	-webkit-border-radius: 1px;
-	width: 240px;
 }
 
 .ezoic_activate .ez_description {
@@ -77,3 +77,18 @@
 	z-index: 1;
 }
 
+#ez_integration .nav-tab-wrapper {
+    margin: 15px 0 35px 0;
+}
+
+#ez_integration .nav-tab-wrapper #help-tab {
+    float: right;
+}
+
+#ez_integration .last_checked {
+    font-size: 11px;
+}
+
+#ez_integration form#ezoic_settings {
+    margin: 40px 20px;
+}

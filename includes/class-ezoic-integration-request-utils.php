@@ -107,7 +107,7 @@ class Ezoic_Integration_Request_Utils {
 		if ( defined( 'EZOIC_INTEGRATION_VERSION' ) ) {
 			$request_base_data["ezoic_wp_plugin_version"] = EZOIC_INTEGRATION_VERSION;
 		} else {
-			$request_base_data["ezoic_wp_plugin_version"] = '1.1.1';
+			$request_base_data["ezoic_wp_plugin_version"] = '?';
 		}
 
 		return $request_base_data;

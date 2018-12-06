@@ -5,6 +5,14 @@ namespace {
 
 namespace Ezoic_Namespace {
 
+	if ( ! defined( 'EZOIC_INTEGRATION_VERSION' ) ) {
+		define( 'EZOIC_INTEGRATION_VERSION', '1.2.0' ); // update version number
+	}
+
+	if ( ! defined( 'EZOIC_API_VERSION' ) ) {
+		define( 'EZOIC_API_VERSION', '1.0.0' );
+	}
+
 	require_once( dirname( __FILE__ ) . '/ezoic-integration-classes.php' );
 
 	if ( ! isset( $GLOBALS['EZOIC_CALL_COUNT'] ) ) {
@@ -81,7 +89,7 @@ namespace Ezoic_Namespace {
 				return new Ezoic_Integration_Cache_Debug();
 			}
 
-			return new Ezoic_Integration_WP_Debug();
+			return new Ezoic_Integration_WP_Debug($this->cacheType);
 		}
 
 		private function NewEzoicEndpoint() {

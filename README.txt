@@ -3,7 +3,7 @@ Contributors: ezoic
 Donate link: https://ezoic.com/
 Tags: optimization, ezoic
 Requires at least: 4.3
-Tested up to: 4.9.8
+Tested up to: 5.0
 Stable tag: 4.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -111,5 +111,8 @@ As well as a tutorial on how to use our chrome extension
 = 1.1.8 =
 * Do not modify certain headers
 
-= 1.1.9 = 
-* fix handling certain content types
+= 1.1.9 =
+* Fix handling certain content types
+
+= 1.2.0 =
+* Settings page implementation

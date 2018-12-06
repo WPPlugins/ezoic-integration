@@ -13,29 +13,22 @@
  */
 ?>
 
-<!-- This file should primarily consist of HTML with a little bit of PHP. -->
-<?php if ( $type == 'not_integrated' ) :?>
-<div class="updated" style="padding: 0; margin: 0; border: none; background: none;">
-	<div class="ezoic_activate">
-		<div class="ez_logo">ezoic</div>
-		<div class="ez_button_container">
-			<div class="ez_button_border">
-				<a href="https://svc.ezoic.com/join.php" class="ez_button" ><?php esc_attr_e( 'Create your Ezoic account', 'ezoic' ); ?></a>
-			</div>
-		</div>
-		<div class="ez_description"><?php _e('<strong>Almost done</strong> - Create your ezoic account and optimize your site!', 'ezoic');?></div>
-	</div>
-</div>
-<?php elseif ( $type == 'no_placeholders' ) :?>
-<div class="updated" style="padding: 0; margin: 0; border: none; background: none;">
-	<div class="ezoic_activate">
-		<div class="ez_logo">ezoic</div>
-		<div class="ez_button_container">
-			<div class="ez_button_border">
-				<a href="https://svc.ezoic.com/join.php" class="ez_button" ><?php esc_attr_e( 'Create placeholders for your site', 'ezoic' ); ?></a>
-			</div>
-		</div>
-		<div class="ez_description"><?php _e('<strong>Whoops</strong> - Looks like you haven\'t added placeholders for your site!', 'ezoic');?></div>
-	</div>
-</div>
-<?php endif;?>
+<?php if ( $type == 'not_integrated' ) : ?>
+    <div class="error notice update-message notice-error">
+        <p><?php
+			_e( '<strong>INTEGRATION NOT SUCCESSFUL!</strong> - 
+                    <a href="' . EZOIC__SITE_LOGIN . '" target="_blank">Check your integration status here.</a>',
+				'ezoic' );
+			?></p>
+    </div>
+<?php elseif ( $type == 'integration_error' ) : ?>
+    <div class="error notice update-message notice-error">
+        <p><?php
+			_e( '<strong>INTEGRATION ERROR:</strong>&nbsp; ' . $results['error'], 'ezoic' );
+			?></p>
+    </div>
+<?php elseif ( $is_integrated ) : ?>
+    <div class="updated notice">
+        <p><strong>SUCCESS!</strong>&nbsp; You are now fully integrated with <?php echo EZOIC__SITE_NAME; ?>!</p>
+    </div>
+<?php endif; ?>

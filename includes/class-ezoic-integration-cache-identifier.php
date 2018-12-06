@@ -186,16 +186,17 @@ class Ezoic_Integration_Cache_Identifier {
         //Get path to cache folder and insert out htaccess file or modify current htaccess file
         $filePath = $this->determineCacheAbsolutePath() . ".htaccess";
 
-	    if(empty($filePath) || !file_exists($filePath) || !is_writable($filePath)) {
-            return;
-        }
+	    if(file_exists($filePath) && !is_writable($filePath)) {
+		    //wp_die( 'Ezoic Integration not activated due to htaccess permissions: ' . $filePath );
+		    return;
+	    }
 
 	    // verify cache handler file exists
 	    if(!file_exists( WP_CONTENT_DIR . '/plugins' . '/' . EZOIC__PLUGIN_SLUG . '/ezoic-cache-handle/ezoic-handle-cache.php') ) {
 	    	self::RemoveHTACCESSFile();
 		    return;
         }
-        
+
         //Make sure we start clean
         self::RemoveHTACCESSFile();
 
@@ -212,10 +213,10 @@ class Ezoic_Integration_Cache_Identifier {
         $finalLineContent = array_merge($ezoicContent, $lineContent);
         $modifiedContent = implode("\n", $finalLineContent);
 
-        $success = file_put_contents($filePath, $modifiedContent);
+	    $success = file_put_contents($filePath, $modifiedContent);
         if( !$success ) {
             echo "We failed to modify our HTACCESS file.";
-        }
+	    }
     }
 
     public function RemoveHTACCESSFile() {

@@ -159,10 +159,15 @@ namespace Ezoic_Namespace {
 		 */
 		private function define_admin_hooks() {
 
-			$plugin_admin = new Ezoic_Integration_Admin( $this->get_plugin_name(), $this->get_version() );
+			$plugin_admin    = new Ezoic_Integration_Admin( $this->get_plugin_name(), $this->get_version() );
+			$plugin_settings = new Ezoic_Integration_Admin_Settings( $this->get_plugin_name(), $this->get_version() );
 
 			$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_styles' );
 			$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_scripts' );
+
+			$this->loader->add_action( 'admin_menu', $plugin_settings, 'setup_plugin_options_menu' );
+			$this->loader->add_action( 'admin_init', $plugin_settings, 'initialize_display_options' );
+			$this->loader->add_action( 'admin_init', $plugin_settings, 'initialize_advanced_options' );
 
 			// Add Settings link to the plugin.
 			$plugin_basename = plugin_basename( plugin_dir_path( __DIR__ ) . $this->plugin_name . '.php' );
@@ -180,6 +185,8 @@ namespace Ezoic_Namespace {
 		private function define_public_hooks() {
 
 			$plugin_public = new Ezoic_Integration_Public( $this->get_plugin_name(), $this->get_version() );
+
+			$plugin_public->bypassCacheFilters();
 
 			$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_styles' );
 			$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_scripts' );
