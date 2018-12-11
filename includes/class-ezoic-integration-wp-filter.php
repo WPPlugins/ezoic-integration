@@ -121,7 +121,7 @@ class Ezoic_Integration_WP_Filter implements iEzoic_Integration_Filter {
 		if( isset($wp) ) {
 			$current_url = add_query_arg( $request_path, '', home_url( $wp->request ) );
 		} else {
-			$current_url = "";
+			$current_url = $_SERVER['SERVER_NAME'].$_SERVER['REQUEST_URI'];
 		}
 
 		if( preg_match('/(.*\/wp\/v2\/.*)/', $current_url) ) {

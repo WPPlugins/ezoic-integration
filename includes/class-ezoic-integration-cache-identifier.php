@@ -200,7 +200,11 @@ class Ezoic_Integration_Cache_Identifier {
         //Make sure we start clean
         self::RemoveHTACCESSFile();
 
-        $content = file_get_contents($filePath);
+	    $content = '';
+	    if ( file_exists( $filePath ) ) {
+		    $content = file_get_contents( $filePath );
+	    }
+	    
         $lineContent = preg_split("/\r\n|\n|\r/", $content);
 
         $ezoicContent = array("#BEGIN_EZOIC_INTEGRATION_HTACCESS_CACHE_HANDLER",

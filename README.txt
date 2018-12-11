@@ -116,3 +116,6 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.2.0 =
 * Settings page implementation
+
+= 1.2.1 =
+* Bug fixes
