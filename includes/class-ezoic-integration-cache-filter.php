@@ -22,7 +22,7 @@ class Ezoic_Integration_Cache_Filter implements iEzoic_Integration_Filter {
     public function WeShouldReturnOrig() {
         return isset($headers['x-middleton'])
 			|| $this->isSpecialContentType()
-	    	|| $this->isSpecialRoute() 
+	    	|| $this->isSpecialRoute()
 	    	|| $_SERVER['REQUEST_METHOD'] === 'POST'
 	    	|| $_SERVER['REQUEST_METHOD'] === 'PUT'
 			|| $_SERVER['REQUEST_METHOD'] === 'DELETE'
@@ -48,7 +48,7 @@ class Ezoic_Integration_Cache_Filter implements iEzoic_Integration_Filter {
 
 		return $headerResponse;
     }
-	
+
 	private function handleContentTypeHeader($responseHeaders) {
 			$headerText = "";
 			if(isset($responseHeaders["Content-type"])) {
@@ -58,11 +58,11 @@ class Ezoic_Integration_Cache_Filter implements iEzoic_Integration_Filter {
 			} else if (isset($responseHeaders["content-type"])) {
 				$headerText = "content-type";
 			}
-		
+
 			if($headerText == "") {
 				return false;
 			}
-			
+
 			$contentType = $responseHeaders[$headerText];
 			$parsedHeader = explode(";", $contentType);
 			if( trim($parsedHeader[0]) != "text/html" ) {
@@ -75,18 +75,12 @@ class Ezoic_Integration_Cache_Filter implements iEzoic_Integration_Filter {
     private function isSpecialRoute() {
 		global $wp;
 
-		$request_path = '';
-		if( $_SERVER['QUERY_STRING'] == NULL ) {
-			$request_path = $_SERVER['SCRIPT_NAME'];
-		} else {
-			$request_path = $_SERVER['QUERY_STRING'];
-		}
-		$current_url = "";
-		if( isset($wp) ) {
-			$current_url = add_query_arg( $request_path, '', home_url( $wp->request ) );
-		} else {
-			$current_url = $_SERVER['SERVER_NAME'].$_SERVER['REQUEST_URI'];
-		}
+	    // relative current URI:
+	    if ( isset( $wp ) ) {
+		    $current_url = add_query_arg( null, null );
+	    } else {
+		    $current_url = $_SERVER['REQUEST_URI'];
+	    }
 
 		if( preg_match('/(.*\/wp\/v2\/.*)/', $current_url) ) {
 			return true;
@@ -100,9 +94,9 @@ class Ezoic_Integration_Cache_Filter implements iEzoic_Integration_Filter {
 			return true;
 		}
 
-		if( preg_match('/(.*wp-content.*)/', $current_url) ) {
+		/*if( preg_match('/(.*wp-content.*)/', $current_url) ) {
 			return true;
-		}
+		}*/
 
 	    if ( preg_match('/(.*wp-json.*)/', $current_url) ) {
 		    return true;

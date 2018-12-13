@@ -26,11 +26,11 @@ For more information on the Ezoic platform and how we can optimize your sites, v
 2. Create an account with ezoic [here](https://svc.ezoic.com/join.php).
 3. Once you have created an account with ezoic you can activate the ezoic plugin. This will still only serve your original site and not affect anything about your sites content or ads.
 4. Once you are integrated you can now add ezoic ad placeholders around your site. You will need to install the ezoic chrome extension in order to add placeholders dynamically, otherwise you will need to manually add the placeholders. We have a tutorial on how [here](https://support.ezoic.com/hc/en-us/articles/115002319872-Placeholder-Guide).
-We also have a video tutorial on how to wrap your ads 
+We also have a video tutorial on how to wrap your ads
 [youtube https://www.youtube.com/watch?v=Z2VZR6--nWU]
 As well as a tutorial on how to use our chrome extension
 [youtube https://www.youtube.com/watch?v=I1OVnZ01-1M]
-5. Once your placeholders are set you can now activate the ezoic ad tester application inside the ezoic dashboard. Ezoic will then start placing ads on your site and dynamically optimize your site for increased revenue and user experience. 
+5. Once your placeholders are set you can now activate the ezoic ad tester application inside the ezoic dashboard. Ezoic will then start placing ads on your site and dynamically optimize your site for increased revenue and user experience.
 
 
 == Frequently Asked Questions ==
@@ -49,19 +49,19 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.0.2 =
 * Modify output buffer access to improve reliability
-* Add debug parameters 
+* Add debug parameters
 
-= 1.0.6 = 
+= 1.0.6 =
 * Handle cookie arrays
 
 = 1.0.8 =
 * refactor all code
-* handle request and response headers in more robust manner 
+* handle request and response headers in more robust manner
 
 = 1.0.9 =
 * reduce timeout to 5 seconds
 
-= 1.0.10 = 
+= 1.0.10 =
 * correct headers sent to ezoic
 
 = 1.0.11 =
@@ -71,7 +71,7 @@ As well as a tutorial on how to use our chrome extension
 * handle wp error case and bad response code case differently
 
 = 1.0.13 =
-* handle specific routes for integration 
+* handle specific routes for integration
 
 = 1.0.14 =
 * fix issues with sites hosted on wordpress.com and pressable.net
@@ -119,3 +119,6 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.2.1 =
 * Bug fixes
+
+= 1.2.2 =
+* Content-Type check fix; Current URL bug fix

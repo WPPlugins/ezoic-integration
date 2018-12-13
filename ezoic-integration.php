@@ -16,7 +16,7 @@ namespace Ezoic_Namespace;
  * @wordpress-plugin
  * Plugin Name:       Ezoic Integration
  * Description:       Easily integrate with Ezoic using WordPress with this plugin. In order to activate this plugin properly you will need an ezoic account. You can create an account here https://svc.ezoic.com/publisher.php?login
- * Version:           1.2.1
+ * Version:           1.2.2
  * Author:            Ezoic Inc.
  * Author URI:        https://ezoic.com/
  * License:           GPL-2.0+
@@ -35,7 +35,7 @@ if ( ! defined( 'WPINC' ) ) {
  */
 
 if ( ! defined( 'EZOIC_INTEGRATION_VERSION' ) ) {
-	define( 'EZOIC_INTEGRATION_VERSION', '1.2.1' ); // update version in 'class-ezoic-integration-factory.php'.
+	define( 'EZOIC_INTEGRATION_VERSION', '1.2.2' ); // update version in 'class-ezoic-integration-factory.php'.
 }
 define( 'EZOIC__PLUGIN_NAME', 'Ezoic Integration' );
 define( 'EZOIC__PLUGIN_SLUG', dirname( plugin_basename( __FILE__ ) ) );

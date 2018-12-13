@@ -111,17 +111,11 @@ class Ezoic_Integration_WP_Filter implements iEzoic_Integration_Filter {
 	private function isSpecialRoute() {
 		global $wp;
 
-		$request_path = '';
-		if( $_SERVER['QUERY_STRING'] == NULL ) {
-			$request_path = $_SERVER['SCRIPT_NAME'];
+		// relative current URI:
+		if ( isset( $wp ) ) {
+			$current_url = add_query_arg( null, null );
 		} else {
-			$request_path = $_SERVER['QUERY_STRING'];
-		}
-		$current_url = "";
-		if( isset($wp) ) {
-			$current_url = add_query_arg( $request_path, '', home_url( $wp->request ) );
-		} else {
-			$current_url = $_SERVER['SERVER_NAME'].$_SERVER['REQUEST_URI'];
+			$current_url = $_SERVER['REQUEST_URI'];
 		}
 
 		if( preg_match('/(.*\/wp\/v2\/.*)/', $current_url) ) {
@@ -136,9 +130,9 @@ class Ezoic_Integration_WP_Filter implements iEzoic_Integration_Filter {
 			return true;
 		}
 
-		if( preg_match('/(.*wp-content.*)/', $current_url) ) {
+		/*if( preg_match('/(.*wp-content.*)/', $current_url) ) {
 			return true;
-		}
+		}*/
 
 		if ( preg_match('/(.*wp-json.*)/', $current_url) ) {
 			return true;
@@ -150,5 +144,4 @@ class Ezoic_Integration_WP_Filter implements iEzoic_Integration_Filter {
 
 		return false;
 	}
-
 }
