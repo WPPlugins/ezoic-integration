@@ -162,7 +162,7 @@ class Ezoic_Integration_Admin_Settings {
 	}
 
 	public function general_options_callback() {
-		$options = get_option( 'ezoic_integration_status' );
+		$options = \get_option( 'ezoic_integration_status' );
 
 		echo '<hr/>';
 		self::display_notice( $options );
@@ -170,7 +170,7 @@ class Ezoic_Integration_Admin_Settings {
 	} // end general_options_callback
 
 	public function advanced_options_callback() {
-		$options = get_option( 'ezoic_integration_options' );
+		$options = \get_option( 'ezoic_integration_options' );
 
 		echo '<p>' . __( 'Only use if you\'re having issue with our default integration!', 'ezoic' ) . '</p>';
 		echo '<hr/>';
@@ -184,7 +184,7 @@ class Ezoic_Integration_Admin_Settings {
 	public function initialize_display_options() {
 
 		// If the plugin options don't exist, create them.
-		if ( false == get_option( 'ezoic_integration_status' ) ) {
+		if ( false == \get_option( 'ezoic_integration_status' ) ) {
 			$default_array = $this->default_display_options();
 			add_option( 'ezoic_integration_status', $default_array );
 		}
@@ -233,7 +233,7 @@ class Ezoic_Integration_Admin_Settings {
 	public function initialize_advanced_options() {
 
 		//delete_option( 'ezoic_integration_options' );
-		if ( false == get_option( 'ezoic_integration_options' ) ) {
+		if ( false == \get_option( 'ezoic_integration_options' ) ) {
 			$default_array = $this->default_advanced_options();
 			update_option( 'ezoic_integration_options', $default_array );
 		} // end if
@@ -265,7 +265,7 @@ class Ezoic_Integration_Admin_Settings {
 
 	public function is_integrated_callback( $args ) {
 
-		$options = get_option( 'ezoic_integration_status' );
+		$options = \get_option( 'ezoic_integration_status' );
 
 		$html = '<input type="hidden" id="is_integrated" name="ezoic_integration_status[is_integrated]" value="1" ' . checked( 1,
 				isset( $options['is_integrated'] ) ? $options['is_integrated'] : 0, false ) . '/>';
@@ -284,7 +284,7 @@ class Ezoic_Integration_Admin_Settings {
 
 	public function check_time_callback() {
 
-		$options = get_option( 'ezoic_integration_status' );
+		$options = \get_option( 'ezoic_integration_status' );
 
 		$html = '<input type="hidden" id="check_time" name="ezoic_integration_status[check_time]" value="' . $options['check_time'] . '"/>';
 		$html .= '<div>' . date( 'm/d/Y H:i:s',
@@ -297,7 +297,7 @@ class Ezoic_Integration_Admin_Settings {
 
 	public function verify_ssl_callback( $args ) {
 
-		$options = get_option( 'ezoic_integration_options' );
+		$options = \get_option( 'ezoic_integration_options' );
 
 		$html = '<select id="verify_ssl" name="ezoic_integration_options[verify_ssl]">';
 		$html .= '<option value="1" ' . selected( $options['verify_ssl'], 1, false ) . '>' . __( 'Yes',
@@ -392,7 +392,7 @@ class Ezoic_Integration_Admin_Settings {
 			'request_type'                 => 'with_content',
 		);
 
-		$ezoic_options = get_option( 'ezoic_integration_options' );
+		$ezoic_options = \get_option( 'ezoic_integration_options' );
 
 		if ( $this->cacheType != Ezoic_Cache_Type::NO_CACHE ) {
 

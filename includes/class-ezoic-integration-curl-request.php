@@ -36,6 +36,17 @@ class Ezoic_Integration_CURL_Request implements iEzoic_Integration_Request {
 			$request_params = array_merge($request_params, $_GET);
 		}
 
+		$headers = array(
+			'X-Wordpress-Integration: true',
+			'X-Forwarded-For: ' . $this->request_data["client_ip"],
+			'Content-Type: application/x-www-form-urlencoded',
+			'Expect:',
+		);
+
+		if (!empty($_SERVER['HTTPS'])) {
+			$headers["X-Forwarded-Proto"] = "https";
+		}
+
 		$cookies = "";
 		foreach( $_COOKIE as $key => $value ) {
 			$cookies = $cookies.$key."=".$value.";";
@@ -46,19 +57,14 @@ class Ezoic_Integration_CURL_Request implements iEzoic_Integration_Request {
 			CURLOPT_URL => $this->request_data["ezoic_request_url"],
 			CURLOPT_TIMEOUT => $timeout,
 			CURLOPT_FOLLOWLOCATION => true,
-			CURLOPT_HTTPHEADER => array(
-				'X-Wordpress-Integration: true',
-				'X-Forwarded-For: ' . $this->request_data["client_ip"],
-				'Content-Type: application/x-www-form-urlencoded',
-				'Expect:',
-			),
+			CURLOPT_HTTPHEADER => $headers,
 			CURLOPT_POST => true,
 			CURLOPT_HEADER => true,
 			CURLOPT_POSTFIELDS => http_build_query($request_params),
 			CURLOPT_USERAGENT => $_SERVER['HTTP_USER_AGENT'],
 		);
 
-		$ezoic_options = get_option( 'ezoic_integration_options' );
+		$ezoic_options = \get_option( 'ezoic_integration_options' );
 		if ( $ezoic_options['verify_ssl'] == false ) {
 			$settings[ CURLOPT_SSL_VERIFYPEER ] = false;
 			$settings[ CURLOPT_SSL_VERIFYHOST ] = false;

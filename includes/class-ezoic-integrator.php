@@ -38,6 +38,7 @@ class Ezoic_Integrator {
 			$orig_content = $this->ezResponse->HandleEzoicResponse( $orig_content, $response );
 		}
 
-	    echo $orig_content;
+        //Remove white space from front and back of html/xml content to prevent xml errors on map
+	    echo trim($orig_content);
     }
 }

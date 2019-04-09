@@ -3,7 +3,7 @@ Contributors: ezoic
 Donate link: https://ezoic.com/
 Tags: optimization, ezoic
 Requires at least: 4.3
-Tested up to: 5.0
+Tested up to: 5.1
 Stable tag: 4.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -122,3 +122,13 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.2.2 =
 * Content-Type check fix; Current URL bug fix
+
+= 1.2.3 =
+* Update for new Wordpress Version
+
+= 1.2.4 =
+* Minor URL protocol fix
+* Fix for XML content
+
+= 1.2.5 =
+* branch fix

@@ -39,7 +39,7 @@ class Ezoic_Integration_Activator {
 		$ez_endpoints  = new Ezoic_Integration_WP_Endpoints();
 		$sql = $ez_endpoints->GetTableCreateStatement();
 		$current_version = $ez_endpoints->GetTableVersion();
-		$installed_version = get_option('ezoic_db_option');
+		$installed_version = \get_option('ezoic_db_option');
 
 		if( $installed_version !== $current_version ) {
 			require_once( ABSPATH . 'wp-admin/includes/upgrade.php' );
