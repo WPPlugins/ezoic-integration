@@ -132,3 +132,6 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.2.5 =
 * branch fix
+
+= 1.2.7 =
+* Fix determining schema

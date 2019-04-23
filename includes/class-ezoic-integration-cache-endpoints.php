@@ -93,6 +93,13 @@ namespace Ezoic_Namespace {
 					}
 				}
 
+				//a hack to fix bad cache-control header with anchorfix.js
+				$clean_endpoint = preg_replace('/\?.*/', '', trim($this->current_endpoint));
+				if ($clean_endpoint == '/ezoic/anchorfix.js')
+				{
+					header('Cache-Control: public, max-age=86400');
+				}
+
 				return $response['body'];
 			}
 
@@ -246,7 +253,9 @@ namespace Ezoic_Namespace {
 			         || $key == 'Range'
 			         || $key == 'range'
 			         || $key == 'Host'
-			         || $key == 'host' );
+					 || $key == 'host'
+					 || $key == 'cache-control'
+		 			 || $key == 'Cache-Control' );
 		}
 
 		private function handleHeaderObject( $key, $header ) {

@@ -20,6 +20,10 @@ class Ezoic_Integration_CURL_Request implements iEzoic_Integration_Request {
 
 		$cache_key = md5($final_content);
 
+		if (function_exists('is_ssl') && is_ssl()) {
+			$this->request_data["request_headers"]["X-Forwarded-Proto"] = "https";
+		}
+
 		$request_params = array(
 			'cache_key' => $cache_key,
 			'action' => 'get-index-series',
@@ -29,6 +33,7 @@ class Ezoic_Integration_CURL_Request implements iEzoic_Integration_Request {
 			'http_method' => $this->request_data["http_method"],
 			'ezoic_api_version' => $this->request_data["ezoic_api_version"],
 			'ezoic_wp_integration_version' => $this->request_data["ezoic_wp_plugin_version"],
+			'ezoic_wp_integration_request_type' => 'curl',
 			'request_type' => 'cache_only',
 		);
 
@@ -42,10 +47,6 @@ class Ezoic_Integration_CURL_Request implements iEzoic_Integration_Request {
 			'Content-Type: application/x-www-form-urlencoded',
 			'Expect:',
 		);
-
-		if (!empty($_SERVER['HTTPS'])) {
-			$headers["X-Forwarded-Proto"] = "https";
-		}
 
 		$cookies = "";
 		foreach( $_COOKIE as $key => $value ) {

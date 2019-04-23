@@ -58,7 +58,12 @@ class Ezoic_Integration_WP_Request implements iEzoic_Integration_Request {
     private function getEzoicRequest( $cache_key ) {
         global $wp;
         //Form current url 
-		$current_url = add_query_arg( $_SERVER['QUERY_STRING'], '', home_url( $wp->request ) );
+        $current_url = add_query_arg( $_SERVER['QUERY_STRING'], '', home_url( $wp->request ) );
+        
+        if (function_exists('is_ssl') && is_ssl()) {
+			$this->request_data["request_headers"]["X-Forwarded-Proto"] = "https";
+		}
+
         $request_params = array(
             'cache_key' => $cache_key,
             'action' => 'get-index-series',
@@ -68,6 +73,7 @@ class Ezoic_Integration_WP_Request implements iEzoic_Integration_Request {
             'http_method' => $this->request_data["http_method"],
             'ezoic_api_version' => $this->request_data["ezoic_api_version"],
             'ezoic_wp_integration_version' => $this->request_data["ezoic_wp_plugin_version"],
+            'ezoic_wp_integration_request_type' => 'wp',
         );
 
 		if(!empty($_GET)){
