@@ -26,7 +26,8 @@ class Ezoic_Integration_WP_Filter implements iEzoic_Integration_Filter {
 
 	public function WeShouldReturnOrig() {
 		return is_admin()
-		       || isset($headers['x-middleton'])
+			   || isset($this->headers['x-middleton'])
+			   || isset($this->headers['X-Middleton'])
 		       || $this->isSpecialContentType()
 		       || $this->isSpecialRoute()
 		       || $_SERVER['REQUEST_METHOD'] === 'POST'

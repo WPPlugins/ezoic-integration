@@ -30,7 +30,8 @@ class Ezoic_Request_Filter {
 
     public function WeShouldReturnOrig() {
         return is_admin()
-			|| isset($headers['x-middleton'])
+			|| isset($this->headers['x-middleton'])
+			|| isset($this->headers['X-Middleton'])
 			|| $this->isSpecialContentType()
 	    	|| $this->isSpecialRoute()
 	    	|| $_SERVER['REQUEST_METHOD'] === 'POST'

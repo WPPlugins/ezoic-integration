@@ -20,7 +20,8 @@ class Ezoic_Integration_Cache_Filter implements iEzoic_Integration_Filter {
     }
 
     public function WeShouldReturnOrig() {
-        return isset($headers['x-middleton'])
+        return isset($this->headers['x-middleton'])
+			|| isset($this->headers['X-Middleton'])
 			|| $this->isSpecialContentType()
 	    	|| $this->isSpecialRoute()
 	    	|| $_SERVER['REQUEST_METHOD'] === 'POST'

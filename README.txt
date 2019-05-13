@@ -135,3 +135,6 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.2.7 =
 * Fix determining schema
+
+= 1.2.8 =
+* Fix check for double dipping
