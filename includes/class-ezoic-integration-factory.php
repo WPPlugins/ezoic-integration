@@ -6,7 +6,7 @@ namespace {
 namespace Ezoic_Namespace {
 
 	if ( ! defined( 'EZOIC_INTEGRATION_VERSION' ) ) {
-		define( 'EZOIC_INTEGRATION_VERSION', '1.2.8' ); // update version number
+		define( 'EZOIC_INTEGRATION_VERSION', '1.2.9' ); // update version number
 	}
 
 	if ( ! defined( 'EZOIC_API_VERSION' ) ) {
@@ -66,12 +66,15 @@ namespace Ezoic_Namespace {
 		}
 
 		private function NewEzoicFilter() {
+
+			$isDebug = isset($_GET["ez_wp_debug"]) && $_GET["ez_wp_debug"] == "1";
+
 			if ( $this->cacheType != Ezoic_Cache_Type::NO_CACHE ) {
 				//echo "we are cache filter";
-				return new Ezoic_Integration_Cache_Filter( getallheaders(), false );
+				return new Ezoic_Integration_Cache_Filter( getallheaders(), $isDebug );
 			}
 
-			return new Ezoic_Integration_WP_Filter( getallheaders(), false );
+			return new Ezoic_Integration_WP_Filter( getallheaders(), $isDebug );
 		}
 
 		private function NewEzoicContentCollector() {

@@ -138,3 +138,6 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.2.8 =
 * Fix check for double dipping
+
+= 1.2.9 =
+* Minor bug fix
