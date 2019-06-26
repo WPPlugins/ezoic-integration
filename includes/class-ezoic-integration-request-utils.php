@@ -55,6 +55,9 @@ class Ezoic_Integration_Request_Utils {
 					if ( ! isset( $finalHeaders[ $header_info[0] ] ) ) {
 						$finalHeaders[ $header_info[0] ] = array();
 					}
+					if ( $header_info[0] === 'http_code' ) {
+						continue;
+					}
 					$finalHeaders[ $header_info[0] ][] = $header_info[1];
 				}
 			}
