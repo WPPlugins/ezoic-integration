@@ -62,11 +62,18 @@ class Ezoic_Integration_WP_Request implements iEzoic_Integration_Request {
         
         if (function_exists('is_ssl') && is_ssl()) {
 			$this->request_data["request_headers"]["X-Forwarded-Proto"] = "https";
+        }
+        
+        $httpStatusCode = 200;
+
+		if (function_exists('http_response_code')) {
+			$httpStatusCode = http_response_code();
 		}
 
         $request_params = array(
             'cache_key' => $cache_key,
             'action' => 'get-index-series',
+            'status_code' => $httpStatusCode,
             'content_url' => $current_url,
             'request_headers' => $this->request_data["request_headers"],
             'response_headers' => $this->request_data["response_headers"],

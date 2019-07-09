@@ -144,3 +144,6 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.2.10 =
 * Fix possible issue with headers
+
+= 1.3.1 =
+* Fix handling different status codes

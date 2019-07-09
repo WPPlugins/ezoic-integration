@@ -24,9 +24,16 @@ class Ezoic_Integration_CURL_Request implements iEzoic_Integration_Request {
 			$this->request_data["request_headers"]["X-Forwarded-Proto"] = "https";
 		}
 
+		$httpStatusCode = 200;
+
+		if (function_exists('http_response_code')) {
+			$httpStatusCode = http_response_code();
+		}
+
 		$request_params = array(
 			'cache_key' => $cache_key,
 			'action' => 'get-index-series',
+			'status_code' => $httpStatusCode,
 			'content_url' => $_SERVER['SERVER_NAME'].$_SERVER['REQUEST_URI'],
 			'request_headers' => $this->request_data["request_headers"],
 			'response_headers' => $this->request_data["response_headers"],
