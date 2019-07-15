@@ -147,3 +147,6 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.3.1 =
 * Fix handling different status codes
+
+= 1.3.2 =
+* Fix for internal debugging tool

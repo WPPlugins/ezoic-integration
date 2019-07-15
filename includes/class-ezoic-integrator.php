@@ -28,6 +28,9 @@ class Ezoic_Integrator {
 		$orig_content = $this->ezContentCollector->GetOrigContent();
 
 	    if( $this->ezFilter->WeShouldReturnOrig() ) {
+            if ( $this->ezDebug->WeShouldDebug() ) {
+                $orig_content .= $this->ezDebug->GetDebugInformation();
+            }
 	    	//Do nothing this should just return our final content
         } elseif( $this->ezEndpoints->IsEzoicEndpoint() ) {
             $orig_content = $this->ezEndpoints->GetEndpointAsset();
