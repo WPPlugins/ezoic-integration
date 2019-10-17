@@ -6,7 +6,7 @@ namespace {
 namespace Ezoic_Namespace {
 
 	if ( ! defined( 'EZOIC_INTEGRATION_VERSION' ) ) {
-		define( 'EZOIC_INTEGRATION_VERSION', '1.3.2' ); // update version number
+		define( 'EZOIC_INTEGRATION_VERSION', '1.3.3' ); // update version number
 	}
 
 	if ( ! defined( 'EZOIC_API_VERSION' ) ) {

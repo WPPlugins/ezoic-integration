@@ -68,7 +68,13 @@ class Ezoic_Integration_WP_Request implements iEzoic_Integration_Request {
 
 		if (function_exists('http_response_code')) {
 			$httpStatusCode = http_response_code();
-		}
+        }
+        
+        $timeout = 5;
+
+        if ( isset($_REQUEST['ez_timeout']) && \is_numeric($_REQUEST['ez_timeout']) ) {
+            $timeout = intval($_REQUEST['ez_timeout']);
+        }
 
         $request_params = array(
             'cache_key' => $cache_key,
@@ -94,9 +100,9 @@ class Ezoic_Integration_WP_Request implements iEzoic_Integration_Request {
         $ip = $this->request_data["client_ip"];
 
 	    $request = array(
-	    	'timeout' => 5,
+	    	'timeout' => $timeout,
 	        'body' => $request_params,
-            'headers' => array('X-Wordpress-Integration' => 'true', 'X-Forwarded-For' => $ip, 'Expect' => ''),
+            'headers' => array('X-Wordpress-Integration' => 'true', 'X-Forwarded-For' => $ip, 'Expect' => '', 'X-From-Req' => 'wp'),
             'cookies' => $this->buildCookiesForRequest(),
         );
 

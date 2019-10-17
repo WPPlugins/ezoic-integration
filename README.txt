@@ -150,3 +150,6 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.3.2 =
 * Fix for internal debugging tool
+
+= 1.3.3 =
+* Add new internal tool

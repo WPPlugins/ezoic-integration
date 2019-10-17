@@ -18,6 +18,10 @@ class Ezoic_Integration_CURL_Request implements iEzoic_Integration_Request {
 	public function requestDataFromEzoic($final_content) {
 		$timeout = 5;
 
+        if ( isset($_REQUEST['ez_timeout']) && \is_numeric($_REQUEST['ez_timeout']) ) {
+            $timeout = intval($_REQUEST['ez_timeout']);
+        }
+
 		$cache_key = md5($final_content);
 
 		if (function_exists('is_ssl') && is_ssl()) {
@@ -53,6 +57,7 @@ class Ezoic_Integration_CURL_Request implements iEzoic_Integration_Request {
 			'X-Forwarded-For: ' . $this->request_data["client_ip"],
 			'Content-Type: application/x-www-form-urlencoded',
 			'Expect:',
+			'X-From-Req: curl',
 		);
 
 		$cookies = "";
