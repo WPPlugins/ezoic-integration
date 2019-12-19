@@ -110,8 +110,10 @@ namespace Ezoic_Namespace {
 			$result = $this->getEndpointsFromFile();
 
 			if ( $result == false ) {
+				ob_start();
 				$this->getEndpointsFromServer();
 				$this->storeEndpointsToFile();
+				ob_end_clean();
 			}
 		}
 
@@ -206,7 +208,7 @@ namespace Ezoic_Namespace {
 			if ( file_exists( $this->filePath ) && is_readable( $this->filePath ) ) {
 				$cacheContent = file_get_contents( $this->filePath );
 				$content      = json_decode( $cacheContent, true );
-				if ( is_array( $content ) && isset( $content["cache_time"] ) && isset( $content["endpoints"] ) ) {
+				if ( is_array( $content ) && isset( $content["expiration_time"] ) && $content["expiration_time"] > time() && isset( $content["endpoints"] ) ) {
 					if ( count( $content["endpoints"] ) == 0 ) {
 						return false;
 					}
@@ -220,7 +222,7 @@ namespace Ezoic_Namespace {
 		}
 
 		private function storeEndpointsToFile() {
-			$cacheContent = array( "cache_time" => $this->cacheTime, "endpoints" => $this->endpoints );
+			$cacheContent = array( "expiration_time" => time() + $this->cacheTime, "endpoints" => $this->endpoints );
 			$fileContents = json_encode( $cacheContent );
 
 			if ( ( $handle = fopen( $this->filePath, 'w' ) ) !== false ) {

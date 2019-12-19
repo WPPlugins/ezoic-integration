@@ -9,6 +9,8 @@ class Ezoic_Integrator {
     private $ezEndpoints;
     private $ezDebug;
 
+    private $ezBustEndpointCacheParam = "ez_bust_wp_endpoint_cache";
+
     public function __construct(iEzoic_Integration_Request $request,
                                 iEzoic_Integration_Response $response,
                                 iEzoic_Integration_Content_Collector $contentCollector,
@@ -25,7 +27,11 @@ class Ezoic_Integrator {
 
     public function ApplyEzoicMiddleware() {
 		//Get Orig Content
-		$orig_content = $this->ezContentCollector->GetOrigContent();
+        $orig_content = $this->ezContentCollector->GetOrigContent();
+        
+        if( isset($_GET[$this->ezBustEndpointCacheParam]) && $_GET[$this->ezBustEndpointCacheParam] == "1" ) {
+			$this->ezEndpoints->BustEndpointCache();
+		}
 
 	    if( $this->ezFilter->WeShouldReturnOrig() ) {
             if ( $this->ezDebug->WeShouldDebug() ) {

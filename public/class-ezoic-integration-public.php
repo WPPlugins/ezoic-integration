@@ -53,8 +53,6 @@ class Ezoic_Integration_Public {
 
 	private $ezDebugParam = "ez_wp_debug";
 
-	private $ezBustEndpointCacheParam = "ez_bust_wp_endpoint_cache";
-
 	private $isEzDebug = false;
 
 	private $isBustEndpointCache = false;
@@ -79,9 +77,6 @@ class Ezoic_Integration_Public {
 			$this->isEzDebug = true;
 		}
 
-		if( isset($_GET[$this->ezBustEndpointCacheParam]) && $_GET[$this->ezBustEndpointCacheParam] == "1" ) {
-			$this->isBustEndpointCache = true;
-		}
 	}
 
 	public function ez_buffer_start() {

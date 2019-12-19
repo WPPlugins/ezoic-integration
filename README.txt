@@ -153,3 +153,6 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.3.3 =
 * Add new internal tool
+
+= 1.3.4 =
+* Bug Fixes for endpoints
