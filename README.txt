@@ -3,7 +3,7 @@ Contributors: ezoic
 Donate link: https://ezoic.com/
 Tags: optimization, ezoic
 Requires at least: 4.3
-Tested up to: 5.1
+Tested up to: 5.3.2
 Stable tag: 4.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -156,3 +156,6 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.3.4 =
 * Bug Fixes for endpoints
+
+= 1.3.5 =
+* Fix stripped ending slash in url path

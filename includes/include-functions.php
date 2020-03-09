@@ -33,3 +33,18 @@ if (!function_exists('is_ssl')) {
 	        return false;
 	}
 }
+
+//The global wp object strips ending slashes before exposing the request url path. This checks if it originally had it so we can add it back in 
+if (!function_exists('shouldCurrentPathEndInSlash')) {
+	function shouldCurrentPathEndInSlash() {
+		$pathinfo         = isset( $_SERVER['PATH_INFO'] ) ? $_SERVER['PATH_INFO'] : '';
+		list( $pathinfo ) = explode( '?', $pathinfo );
+		$pathinfo         = str_replace( '%', '%25', $pathinfo );
+		list( $req_uri ) = explode( '?', $_SERVER['REQUEST_URI'] );
+		$req_uri  = str_replace( $pathinfo, '', $req_uri );
+		if (substr($req_uri,-1) == '/') {
+			return true;
+		}
+		return false;
+	}
+}

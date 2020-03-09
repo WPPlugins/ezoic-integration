@@ -115,7 +115,11 @@ class Ezoic_Request_Data {
     private function getEzoicRequest( $cache_key ) {
         global $wp;
         //Form current url 
-		$current_url = add_query_arg( $_SERVER['QUERY_STRING'], '', home_url( $wp->request ) );
+		$home_url = home_url( $wp->request );
+		if (substr($home_url,-1) != '/' && function_exists('shouldCurrentPathEndInSlash') && shouldCurrentPathEndInSlash()) {
+			$home_url = $home_url . '/';
+		}
+        $current_url = add_query_arg( $_SERVER['QUERY_STRING'], '', $home_url );
 
         $request_params = array(
             'cache_key' => $cache_key,

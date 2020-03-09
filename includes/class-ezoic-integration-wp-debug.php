@@ -20,7 +20,11 @@ class Ezoic_Integration_WP_Debug implements iEzoic_Integration_Debug {
     public function GetDebugInformation() {
 		global $wp;
 		$home_url = home_url( $wp->request );
-        $current_url = add_query_arg( $_SERVER['QUERY_STRING'], '', home_url( $wp->request ) );
+		if (substr($home_url,-1) != '/' && function_exists('shouldCurrentPathEndInSlash') && shouldCurrentPathEndInSlash()) {
+			$home_url = $home_url . '/';
+		}
+
+        $current_url = add_query_arg( $_SERVER['QUERY_STRING'], '', $home_url );
 
 		$data = array();
 
