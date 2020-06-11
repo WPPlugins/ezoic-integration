@@ -107,7 +107,7 @@ class Ezoic_Integration_Endpoints {
         //create endpoint request
         $request = array(
             'timeout' => 5,
-            'headers' => array('Referrer' => "{$this->protocol}://" . $_SERVER["HTTP_HOST"],
+            'headers' => array('Referer' => "{$this->protocol}://" . $_SERVER["HTTP_HOST"],
                                 'X-Forwarded-for' => $ip),
         );
 

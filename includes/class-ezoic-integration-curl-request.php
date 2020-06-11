@@ -77,10 +77,12 @@ class Ezoic_Integration_CURL_Request implements iEzoic_Integration_Request {
 			CURLOPT_USERAGENT => $_SERVER['HTTP_USER_AGENT'],
 		);
 
-		$ezoic_options = \get_option( 'ezoic_integration_options' );
-		if ( $ezoic_options['verify_ssl'] == false ) {
-			$settings[ CURLOPT_SSL_VERIFYPEER ] = false;
-			$settings[ CURLOPT_SSL_VERIFYHOST ] = false;
+		if (function_exists('get_option')) {
+			$ezoic_options = \get_option( 'ezoic_integration_options' );
+			if ( $ezoic_options['verify_ssl'] == false ) {
+				$settings[ CURLOPT_SSL_VERIFYPEER ] = false;
+				$settings[ CURLOPT_SSL_VERIFYHOST ] = false;
+			}
 		}
 
 		$curl = curl_init();

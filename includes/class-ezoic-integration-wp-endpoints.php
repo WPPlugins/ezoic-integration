@@ -112,7 +112,7 @@ namespace Ezoic_Namespace {
 
 			//set endpoint headers
 			$endpoint_headers                    = $this->parseEndpointHeaders();
-			$endpoint_headers['Referrer']        = "{$this->protocol}://" . $_SERVER["HTTP_HOST"];
+			$endpoint_headers['Referer']        = "{$this->protocol}://" . $_SERVER["HTTP_HOST"];
 			$endpoint_headers['X-Forwarded-for'] = $ip;
 
 			//create endpoint request

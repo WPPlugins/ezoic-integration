@@ -124,7 +124,7 @@ namespace Ezoic_Namespace {
 				CURLOPT_TIMEOUT        => 5,
 				CURLOPT_FOLLOWLOCATION => true,
 				CURLOPT_HTTPHEADER     => array(
-					'Referrer'        => "{$this->protocol}://" . $_SERVER["HTTP_HOST"],
+					'Referer'        => "{$this->protocol}://" . $_SERVER["HTTP_HOST"],
 					'X-Forwarded-for' => $this->ip
 				),
 				CURLOPT_POST           => true,
@@ -154,7 +154,7 @@ namespace Ezoic_Namespace {
 
 			//set endpoint headers
 			$endpoint_headers                    = $this->parseEndpointHeaders();
-			$endpoint_headers['Referrer']        = "{$this->protocol}://" . $_SERVER["HTTP_HOST"];
+			$endpoint_headers['Referer']        = "{$this->protocol}://" . $_SERVER["HTTP_HOST"];
 			$endpoint_headers['X-Forwarded-for'] = $this->ip;
 			//unset( $endpoint_headers['Content-Type'] );
 

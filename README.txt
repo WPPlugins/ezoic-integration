@@ -159,3 +159,9 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.3.5 =
 * Fix stripped ending slash in url path
+
+= 1.3.6 =
+* Fix referer header for internal endpoints
+
+= 1.3.7 =
+* Fix for get_option function not exists
