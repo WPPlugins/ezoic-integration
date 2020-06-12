@@ -165,3 +165,6 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.3.7 =
 * Fix for get_option function not exists
+
+= 1.3.8 =
+* Display plugin compatibilities
