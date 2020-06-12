@@ -168,3 +168,6 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.3.8 =
 * Display plugin compatibilities
+
+= 1.3.9 =
+* Bug fixes
