@@ -171,3 +171,6 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.3.9 =
 * Bug fixes
+
+= 1.3.10 =
+* Minor Bug fixes

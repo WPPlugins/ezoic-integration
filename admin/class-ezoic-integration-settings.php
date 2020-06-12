@@ -11,6 +11,7 @@ namespace Ezoic_Namespace;
  * @package    Ezoic_Integration
  * @subpackage Ezoic_Integration/admin
  */
+include_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-ezoic-integration-compatibility-check.php';
 
 /**
  * Class Ezoic_Integration_Admin_Settings
@@ -218,6 +219,20 @@ class Ezoic_Integration_Admin_Settings {
 			)
 		);
 
+        // Detect and display any incompatible or potentially incompatible plugins
+        $incompatiblePlugins = Ezoic_Integration_Compatibility_Check::getActiveIncompatiblePlugins();
+        $compatiblePlugins = Ezoic_Integration_Compatibility_Check::getCompatiblePluginsWithRecommendations();
+        if (count($incompatiblePlugins) > 0 || count($compatiblePlugins) > 0) {
+            add_settings_field(
+                'plugin_compatibility',
+                __( 'Compatibility Warning', 'ezoic' ),
+                array( $this, 'plugin_compatibility_callback'),
+                'ezoic_integration_status',
+                'general_settings_section',
+                array($incompatiblePlugins, $compatiblePlugins)
+            );
+        }
+
 		register_setting(
 			'ezoic_integration_status',
 			'ezoic_integration_status'
@@ -309,7 +324,41 @@ class Ezoic_Integration_Admin_Settings {
 
 		echo $html;
 
-	} // end verify_ssl_callback
+	} // end verify_sscompatible_pluginsl_callback
+
+    public function plugin_compatibility_callback($args) {
+        $html = '';
+
+        // incompatible plugins
+        $incompatiblePlugins = $args[0];
+        if (count($incompatiblePlugins) > 0) {
+            $html .= '<h3>Incompatible plugins detected</h3>';
+            $html .= 'The following plugin(s) must be disabled to utilize Ezoic without issues or conflicts. See Ezoic Recommendations below.<br /><br />';
+            foreach ($incompatiblePlugins as $plugin) {
+                $html .= '<strong>' . $plugin['name'] . ' (' . $plugin['version'] . ') </strong>';
+                $html .= '<br />';
+                $html .= $plugin['message'];
+                $html .= '<br /><br />';
+            }
+            $html .= '<br />';
+        }
+
+        // show compatible plugins that can be replaced by Ezoic product (eg. Site Speed) and display recommendations
+        $compatiblePlugins = $args[1];
+        if (count($compatiblePlugins) > 0) {
+            $pluginString = '';
+            foreach ($compatiblePlugins as $plugin) {
+                $pluginString .= '<strong>'. $plugin['name'] .'</strong><br />';
+                $pluginString .= $plugin['message'] .'<br /><br />';
+            }
+            $html .= '<h3>Ezoic Recommendations</h3>
+                      We recommend using <strong>Ezoic Site Speed Accelerator</strong> for caching and performance improvements.<br />'
+                  .  'The following plugin(s) <i>may or may not</i> be compatible with Ezoic:<br /><br />'
+                  .   $pluginString . '<br />';
+        }
+
+        echo $html;
+    }
 
 	public function display_notice( $options ) {
 

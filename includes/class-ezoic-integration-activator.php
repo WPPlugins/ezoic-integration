@@ -12,6 +12,7 @@ namespace Ezoic_Namespace;
  */
 require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-ezoic-integration-wp-endpoints.php';
 require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-ezoic-integration-cache-identifier.php';
+require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-ezoic-integration-compatibility-check.php';
 /**
  * Fired during plugin activation.
  *
@@ -84,5 +85,20 @@ class Ezoic_Integration_Activator {
 			}
 		}
 
-	}
+        // Check for incompatible plugins with Ezoic
+		$incompatible_plugins = Ezoic_Integration_Compatibility_Check::getActiveIncompatiblePlugins();
+		if (count($incompatible_plugins) > 0) {
+            $pluginString = '';
+		    foreach ($incompatible_plugins as $plugin) {
+		        $pluginString .= '<strong>'. $plugin['name'] . ' (' . $plugin['version'] . ') </strong><br />';
+                $pluginString .= $plugin['message'] . '<br /><br />';
+            }
+            deactivate_plugins(EZOIC__PLUGIN_FILE);
+            $message = '<strong>Incompatible Plugins Detected!</strong><br /><br />
+                        The following plugins are not compatible with ' . EZOIC__PLUGIN_NAME . ':<br /><br />
+                       ' . $pluginString . '<br/ >
+                        Please contact Ezoic support for more information.';
+            wp_die($message);
+        }
+    }
 }
