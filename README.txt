@@ -174,3 +174,6 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.3.10 =
 * Minor Bug fixes
+
+= 1.3.11 =
+* Minor message changes

@@ -97,7 +97,7 @@ class Ezoic_Integration_Activator {
             $message = '<strong>Incompatible Plugins Detected!</strong><br /><br />
                         The following plugins are not compatible with ' . EZOIC__PLUGIN_NAME . ':<br /><br />
                        ' . $pluginString . '<br/ >
-                        Please contact Ezoic support for more information.';
+                        For more information, please visit <a href="https://www.ezoic.com/compatibility" target="_blank">https://www.ezoic.com/compatibility</a>.';
             wp_die($message);
         }
     }
