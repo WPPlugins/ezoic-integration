@@ -30,15 +30,15 @@ class Ezoic_Integration_Compatibility_Check {
         ),
         'Wordfence Security' => array(
             'versions' => 'all',
-            'message' => 'Please disable this plugin or contact Wordfence to whitelist Ezoic IPs'
+            'message' => 'Please disable this plugin or contact Wordfence to whitelist Ezoic IPs (if Ezoic IPs are already whitelisted, you can ignore this message).'
         ),
         'Wordfence Login Security' => array(
             'versions' => 'all',
-            'message' => 'Please disable this plugin or contact Wordfence to whitelist Ezoic IPs'
+            'message' => 'Please disable this plugin or contact Wordfence to whitelist Ezoic IPs (if Ezoic IPs are already whitelisted, you can ignore this message).'
         ),
         'Wordfence Assistant' => array(
             'versions' => 'all',
-            'message' => 'Please disable this plugin or contact Wordfence to whitelist Ezoic IPs'
+            'message' => 'Please disable this plugin or contact Wordfence to whitelist Ezoic IPs (if Ezoic IPs are already whitelisted, you can ignore this message).'
         ),
         'Swift Performance Lite' => array(
             'versions' => 'all',

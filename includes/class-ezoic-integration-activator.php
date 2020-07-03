@@ -90,15 +90,21 @@ class Ezoic_Integration_Activator {
 		if (count($incompatible_plugins) > 0) {
             $pluginString = '';
 		    foreach ($incompatible_plugins as $plugin) {
-		        $pluginString .= '<strong>'. $plugin['name'] . ' (' . $plugin['version'] . ') </strong><br />';
-                $pluginString .= $plugin['message'] . '<br /><br />';
+		        // don't wp_die() on detection of Wordfence plugins
+                if ($plugin['name'] != 'Wordfence Security' && $plugin['name'] != 'Wordfence Login Security' && $plugin['name'] != 'Wordfence Assistant') {
+                    $pluginString .= '<strong>'. $plugin['name'] . ' (' . $plugin['version'] . ') </strong><br />';
+                    $pluginString .= $plugin['message'] . '<br /><br />';
+                }
             }
-            deactivate_plugins(EZOIC__PLUGIN_FILE);
-            $message = '<strong>Incompatible Plugins Detected!</strong><br /><br />
+
+		    if ($pluginString != '') {
+                deactivate_plugins(EZOIC__PLUGIN_FILE);
+                $message = '<strong>Incompatible Plugins Detected!</strong><br /><br />
                         The following plugins are not compatible with ' . EZOIC__PLUGIN_NAME . ':<br /><br />
                        ' . $pluginString . '<br/ >
                         For more information, please visit <a href="https://www.ezoic.com/compatibility" target="_blank">https://www.ezoic.com/compatibility</a>.';
-            wp_die($message);
+                wp_die($message);
+            }
         }
     }
 }

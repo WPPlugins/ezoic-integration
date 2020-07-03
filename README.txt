@@ -177,3 +177,6 @@ As well as a tutorial on how to use our chrome extension
 
 = 1.3.11 =
 * Minor message changes
+
+= 1.3.12 =
+* Improve compatibility detection
