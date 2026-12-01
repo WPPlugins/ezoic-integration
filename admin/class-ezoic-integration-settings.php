@@ -3,7 +3,7 @@
 namespace Ezoic_Namespace;
 
 /**
- * The settings of the plugin.
+ * The settings coordinator of the plugin.
  *
  * @link       https://ezoic.com
  * @since      1.0.0
@@ -11,35 +11,27 @@ namespace Ezoic_Namespace;
  * @package    Ezoic_Integration
  * @subpackage Ezoic_Integration/admin
  */
-include_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-ezoic-integration-compatibility-check.php';
+include_once plugin_dir_path(dirname(__FILE__)) . 'includes/class-ezoic-integration-compatibility-check.php';
+include_once plugin_dir_path(dirname(__FILE__)) . 'includes/class-ezoic-integration-cache-integrator.php';
+include_once plugin_dir_path(dirname(__FILE__)) . 'includes/class-ezoic-integration-cache.php';
+include_once plugin_dir_path(dirname(__FILE__)) . 'admin/class-ezoic-js-integration-settings.php';
+include_once plugin_dir_path(dirname(__FILE__)) . 'admin/class-ezoic-settings-helpers.php';
+include_once plugin_dir_path(dirname(__FILE__)) . 'admin/class-ezoic-integration-form-handler.php';
+include_once plugin_dir_path(dirname(__FILE__)) . 'admin/class-ezoic-integration-renderer.php';
 
 /**
  * Class Ezoic_Integration_Admin_Settings
  * @package Ezoic_Namespace
  */
-class Ezoic_Integration_Admin_Settings {
+class Ezoic_Integration_Admin_Settings
+{
 
-	/**
-	 * The ID of this plugin.
-	 *
-	 * @since    1.0.0
-	 * @access   private
-	 * @var      string $plugin_name The ID of this plugin.
-	 */
-	private $plugin_name;
-
-	/**
-	 * The version of this plugin.
-	 *
-	 * @since    1.0.0
-	 * @access   private
-	 * @var      string $version The current version of this plugin.
-	 */
-	private $version;
-
-	private $cacheType;
-
-	private $cacheIdentity;
+	private $cache;
+	private $ad_settings;
+	private $js_integration_settings;
+	private $helpers;
+	private $form_handler;
+	private $renderer;
 
 	/**
 	 * Initialize the class and set its properties.
@@ -49,22 +41,83 @@ class Ezoic_Integration_Admin_Settings {
 	 * @param      string $plugin_name The name of this plugin.
 	 * @param      string $version The version of this plugin.
 	 */
-	public function __construct( $plugin_name, $version ) {
+	public function __construct($plugin_name, $version)
+	{
+		// Store parameters for potential future use
+		$this->cache            = new Ezoic_Integration_Cache;
+		$this->ad_settings      = new Ezoic_Integration_Ad_Settings();
+		$this->js_integration_settings = new Ezoic_JS_Integration_Settings();
 
-		$this->plugin_name = $plugin_name;
-		$this->version     = $version;
-
+		// Initialize new components
+		$this->helpers = new Ezoic_Settings_Helpers();
+		$this->form_handler = new Ezoic_Integration_Form_Handler($this->js_integration_settings, $this->cache, $this->helpers);
+		$this->renderer = new Ezoic_Integration_Renderer($this->js_integration_settings, $this->ad_settings, $this->helpers);
 	}
 
 	/**
 	 * This function introduces the theme options into the 'Appearance' menu and into a top-level menu.
 	 */
-	public function setup_plugin_options_menu() {
+	public function setup_plugin_options_menu()
+	{
+
+		$options = \get_option('ezoic_integration_status');
+
+		// Check for incompatible plugins with Ezoic
+		$compatibility_issues = $this->helpers->get_compatibility_issues();
+
+		$badge_count = count($compatibility_issues['incompatible_plugins']);
+		if (function_exists('is_wpe') && \is_wpe()) {
+			if (isset($options['integration_type']) && $options['integration_type'] == "wp") {
+				$badge_count++;
+			}
+		}
+
+		// Add ads.txt setup to badge count if required (use cached status to avoid performance impact)
+		if (!empty($options['integration_type']) && !Ezoic_Integration_Admin::is_cloud_integrated() && Ezoic_AdsTxtManager::ezoic_should_show_adstxtmanager_setting()) {
+			$atm_status = Ezoic_AdsTxtManager::ezoic_adstxtmanager_status(false); // Use cached status
+			if (!(isset($atm_status['status']) && $atm_status['status'] === true)) {
+				$badge_count++;
+			}
+		}
+
+		// Add duplicate script detection to badge count if JS integration is enabled and scripts are auto-inserted
+		// Uses cached results to avoid unnecessary HTTP requests
+		if (get_option('ezoic_js_integration_enabled', false)) {
+			$js_options = get_option('ezoic_js_integration_options', array());
+			$auto_insert_enabled = isset($js_options['js_auto_insert_scripts']) ? $js_options['js_auto_insert_scripts'] : 1;
+			$privacy_enabled = isset($js_options['js_enable_privacy_scripts']) ? $js_options['js_enable_privacy_scripts'] : 1;
+
+			$duplicate_scripts = $this->js_integration_settings->get_all_duplicate_scripts();
+
+			// Check for SA script duplicates if auto-insert is enabled
+			if ($auto_insert_enabled && $duplicate_scripts['sa']) {
+				$badge_count++;
+			}
+
+			// Check for privacy script duplicates if privacy scripts are enabled
+			if ($privacy_enabled && $duplicate_scripts['privacy']) {
+				$badge_count++;
+			}
+		}
+
+		// Check for Cloud Integration conflicts
+		if (Ezoic_Integration_Admin::is_cloud_integrated()) {
+			$js_integration_enabled = get_option('ezoic_js_integration_enabled', false);
+			if ($js_integration_enabled) {
+				// Both integrations active - count as issue
+				$badge_count++;
+			}
+		}
+
+		$incompatible_count   = '';
+		if ($badge_count > 0) {
+			$incompatible_count = ' <span class="awaiting-mod">' . $badge_count . '</span>';
+		}
 
 		// Add the menu to the Plugins set of menu items
 		add_options_page(
 			EZOIC__PLUGIN_NAME,
-			EZOIC__PLUGIN_NAME,
+			EZOIC__PLUGIN_NAME . $incompatible_count,
 			'manage_options',
 			EZOIC__PLUGIN_SLUG,
 			array(
@@ -72,38 +125,6 @@ class Ezoic_Integration_Admin_Settings {
 				'render_settings_page_content',
 			)
 		);
-
-	}
-
-	/**
-	 * Provides default values for the Display Options.
-	 *
-	 * @return array
-	 */
-	public function default_display_options() {
-
-		$defaults = array(
-			'is_integrated' => false,
-			'check_time'    => '',
-		);
-
-		return $defaults;
-
-	}
-
-	/**
-	 * Provide default values for the Social Options.
-	 *
-	 * @return array
-	 */
-	public function default_advanced_options() {
-
-		$defaults = array(
-			'verify_ssl' => true,
-		);
-
-		return $defaults;
-
 	}
 
 	/**
@@ -111,410 +132,283 @@ class Ezoic_Integration_Admin_Settings {
 	 *
 	 * @param string $active_tab
 	 */
-	public function render_settings_page_content( $active_tab = '' ) {
-		?>
-        <div class="wrap" id="ez_integration">
+	public function render_settings_page_content($active_tab = '')
+	{
+		// Determine active tab from URL parameters (ignore passed parameter since WordPress doesn't pass any)
+		$active_tab = $this->helpers->determine_active_tab();
 
-            <h2><?php _e( EZOIC__PLUGIN_NAME, 'ezoic' ); ?></h2>
+		// Prepare page context (warnings, status, etc.)
+		$context = $this->helpers->prepare_page_context();
 
-			<?php if ( isset( $_GET['tab'] ) ) {
-				$active_tab = $_GET['tab'];
-			} elseif ( $active_tab == 'advanced_options' ) {
-				$active_tab = 'advanced_options';
-			} else {
-				$active_tab = 'integration_status';
-			} // end if/else ?>
+		// Handle form submissions and get any messages
+		$messages = $this->form_handler->handle_form_submissions();
 
-            <h2 class="nav-tab-wrapper">
-                <a href="?page=<?php echo EZOIC__PLUGIN_SLUG; ?>&tab=integration_status"
-                   class="nav-tab <?php echo $active_tab == 'integration_status' ? 'nav-tab-active' : ''; ?>"><?php _e( 'Integration Status',
-						'ezoic' ); ?></a>
-                <a href="?page=<?php echo EZOIC__PLUGIN_SLUG; ?>&tab=advanced_options"
-                   class="nav-tab <?php echo $active_tab == 'advanced_options' ? 'nav-tab-active' : ''; ?>"><?php _e( 'Advanced Settings',
-						'ezoic' ); ?></a>
-				<?php if ( 'Ezoic' === EZOIC__SITE_NAME ) { ?>
-                    <a href="https://support.ezoic.com/" target="_blank" class="nav-tab" id="help-tab">
-						<?php _e( 'Help Center', 'ezoic' ); ?>
-                    </a>
-				<?php } ?>
-            </h2>
-
-            <form method="post" action="options.php" id="ezoic_settings">
-				<?php
-
-				if ( $active_tab == 'advanced_options' ) {
-
-					settings_fields( 'ezoic_integration_options' );
-					do_settings_sections( 'ezoic_integration_settings' );
-					submit_button( 'Save Settings' );
-
-				} else {
-
-					settings_fields( 'ezoic_integration_status' );
-					do_settings_sections( 'ezoic_integration_status' );
-
-				} // end if/else
-
-				?>
-            </form>
-
-        </div><!-- /.wrap -->
-		<?php
+		// Render the page
+		$this->renderer->render_settings_page($active_tab, $context, $messages);
 	}
 
-	public function general_options_callback() {
-		$options = \get_option( 'ezoic_integration_status' );
+	/**
+	 * Provides default values for the Display Options.
+	 *
+	 * @return array
+	 */
+	public function default_display_options()
+	{
+		return $this->helpers->get_default_display_options();
+	}
 
-		echo '<hr/>';
-		self::display_notice( $options );
-
-	} // end general_options_callback
-
-	public function advanced_options_callback() {
-		$options = \get_option( 'ezoic_integration_options' );
-
-		echo '<p>' . __( 'Only use if you\'re having issue with our default integration!', 'ezoic' ) . '</p>';
-		echo '<hr/>';
-	} // end advanced_options_callback
+	/**
+	 * Provide default values for the Social Options.
+	 *
+	 * @return array
+	 */
+	public function default_advanced_options()
+	{
+		return $this->helpers->get_default_advanced_options();
+	}
 
 	/**
 	 * Initializes options page by registering the Sections, Fields, and Settings.
 	 *
 	 * This function is registered with the 'admin_init' hook.
 	 */
-	public function initialize_display_options() {
-
-		// If the plugin options don't exist, create them.
-		if ( false == \get_option( 'ezoic_integration_status' ) ) {
-			$default_array = $this->default_display_options();
-			add_option( 'ezoic_integration_status', $default_array );
+	public function initialize_display_options()
+	{
+		// admin_init also fires for anonymous admin-ajax; the visitor-controlled cloud header must not drive status writes.
+		if (!current_user_can('manage_options')) {
+			return;
 		}
+
+		$options = \get_option('ezoic_integration_status');
+
+		// If the plugin options don't exist, create them
+		$default_array = $this->default_display_options();
+
+		if (false == $options) {
+			add_option('ezoic_integration_status', $default_array);
+		} else {
+			$array_diff = array_diff_key($options, $default_array);
+			if (! empty($array_diff)) {
+				$options = array_merge($default_array, $options);
+				\update_option('ezoic_integration_status', $options);
+			}
+		}
+		$options = \get_option('ezoic_integration_status');
+
+		// Check/update integration type
+		Ezoic_Integration_Admin::is_cloud_integrated();
+
+		$time_check = time() - 21600; // 6 hours
+		if (!isset($options['is_integrated']) || $options['check_time'] <= $time_check || (isset($_GET['recheck']) && $_GET['recheck'])) {
+
+			$results = $this->renderer->get_integration_check_ezoic_response();
+
+			$update                     = array();
+			$update['is_integrated']    = $results['result'];
+
+			if ($results['result'] == true) {
+				$update['integration_type'] = $results['integration'];
+			}
+
+			$update['check_time']       = time();
+			update_option('ezoic_integration_status', $update);
+		}
+
+		// Re-get options data
+		$options    = \get_option('ezoic_integration_status');
 
 		add_settings_section(
 			'general_settings_section',
-			__( 'Integration Status', 'ezoic' ),
-			array( $this, 'general_options_callback' ),
+			__('Integration Status', 'ezoic'),
+			array($this->renderer, 'general_options_callback'),
 			'ezoic_integration_status'
 		);
 
 		add_settings_field(
 			'is_integrated',
-			__( 'Integration Status', 'ezoic' ),
-			array( $this, 'is_integrated_callback' ),
+			__('Ezoic Integration', 'ezoic'),
+			array($this->renderer, 'is_integrated_callback'),
 			'ezoic_integration_status',
 			'general_settings_section',
-			array(
-				//__( 'Activate this setting to display the header.', 'ezoic' ),
-				//'class' => 'hidden',
-			)
+			array()
 		);
+
+		if (!empty($options['integration_type']) && !Ezoic_Integration_Admin::is_cloud_integrated()) {
+			add_settings_field(
+				'adstxt_manager_status',
+				__('Ads.txt Setup', 'ezoic'),
+				array($this->renderer, 'adstxt_manager_status_callback'),
+				'ezoic_integration_status',
+				'general_settings_section'
+			);
+		}
+
+		// Detect and display any incompatible or potentially incompatible plugins
+		$compatibility_issues = $this->helpers->get_compatibility_issues();
+
+		if ($compatibility_issues['has_issues']) {
+			add_settings_field(
+				'plugin_compatibility',
+				__('Compatibility Warning', 'ezoic'),
+				array($this->renderer, 'plugin_compatibility_callback'),
+				'ezoic_integration_status',
+				'general_settings_section',
+				array($compatibility_issues['incompatible_plugins'], $compatibility_issues['compatible_plugins'])
+			);
+		}
 
 		add_settings_field(
 			'check_time',
-			__( 'Last Checked', 'ezoic' ),
-			array( $this, 'check_time_callback' ),
+			__('Last Checked', 'ezoic'),
+			array($this->renderer, 'check_time_callback'),
 			'ezoic_integration_status',
 			'general_settings_section',
-			array(//'class' => 'last_checked'
-			)
+			array()
 		);
-
-        // Detect and display any incompatible or potentially incompatible plugins
-        $incompatiblePlugins = Ezoic_Integration_Compatibility_Check::getActiveIncompatiblePlugins();
-        $compatiblePlugins = Ezoic_Integration_Compatibility_Check::getCompatiblePluginsWithRecommendations();
-        if (count($incompatiblePlugins) > 0 || count($compatiblePlugins) > 0) {
-            add_settings_field(
-                'plugin_compatibility',
-                __( 'Compatibility Warning', 'ezoic' ),
-                array( $this, 'plugin_compatibility_callback'),
-                'ezoic_integration_status',
-                'general_settings_section',
-                array($incompatiblePlugins, $compatiblePlugins)
-            );
-        }
 
 		register_setting(
 			'ezoic_integration_status',
-			'ezoic_integration_status'
+			'ezoic_integration_status',
+			array('type' => 'array', 'sanitize_callback' => array($this, 'sanitize_integration_status'))
 		);
+	}
 
-	} // end initialize_display_options
+	/**
+	 * Sanitize the integration status option. Keep the known keys, overlay
+	 * whatever the caller actually passed, and leave absent keys at their
+	 * stored values. WordPress runs this on every update_option, including
+	 * partial programmatic writes.
+	 *
+	 * @param mixed $status Submitted status
+	 * @return array Sanitized status
+	 */
+	public function sanitize_integration_status($status)
+	{
+		$current = \get_option('ezoic_integration_status');
+		$current = is_array($current) ? $current : $this->default_display_options();
+		$known = array(
+			'is_integrated'    => true,
+			'integration_type' => true,
+			'check_time'       => true,
+		);
+		$sanitized = array_intersect_key($current, $known);
+
+		if (!is_array($status)) {
+			return $sanitized;
+		}
+
+		if (array_key_exists('is_integrated', $status)) {
+			$sanitized['is_integrated'] = (bool) $status['is_integrated'];
+		}
+
+		if (array_key_exists('integration_type', $status)) {
+			$sanitized['integration_type'] = is_scalar($status['integration_type'])
+				? sanitize_text_field((string) $status['integration_type'])
+				: '';
+		}
+
+		if (array_key_exists('check_time', $status)) {
+			$sanitized['check_time'] = is_numeric($status['check_time']) ? (int) $status['check_time'] : '';
+		}
+
+		return $sanitized;
+	}
+
+	/**
+	 * Handle integration option updates
+	 *
+	 * @param array $old_value
+	 * @param array $new_value
+	 */
+	public function handle_update_ezoic_integration_options($old_value, $new_value)
+	{
+		$this->form_handler->handle_update_ezoic_integration_options($old_value, $new_value);
+	}
+
+	/**
+	 * Handle cloud integrated caching
+	 *
+	 * @param object $plugin_admin
+	 */
+	public function handle_cloud_integrated_with_caching($plugin_admin)
+	{
+		$this->form_handler->handle_cloud_integrated_with_caching($plugin_admin);
+	}
+
+	/**
+	 * Handle cache clearing
+	 */
+	public function handle_clear_cache()
+	{
+		$this->form_handler->handle_clear_cache();
+	}
 
 	/**
 	 * Initializes the advanced options by registering the Sections, Fields, and Settings.
 	 *
 	 * This function is registered with the 'admin_init' hook.
 	 */
-	public function initialize_advanced_options() {
-
-		//delete_option( 'ezoic_integration_options' );
-		if ( false == \get_option( 'ezoic_integration_options' ) ) {
+	public function initialize_advanced_options()
+	{
+		if (false == \get_option('ezoic_integration_options')) {
 			$default_array = $this->default_advanced_options();
-			update_option( 'ezoic_integration_options', $default_array );
-		} // end if
+			update_option('ezoic_integration_options', $default_array);
+		}
 
 		add_settings_section(
 			'advanced_settings_section',
-			__( 'Advanced Settings', 'ezoic' ),
-			array( $this, 'advanced_options_callback' ),
+			__('Advanced Settings', 'ezoic'),
+			array($this->renderer, 'advanced_options_callback'),
 			'ezoic_integration_settings'
 		);
 
 		add_settings_field(
 			'verify_ssl',
 			'Verify SSL',
-			array( $this, 'verify_ssl_callback' ),
+			array($this->renderer, 'verify_ssl_callback'),
 			'ezoic_integration_settings',
 			'advanced_settings_section',
 			array(
-				__( 'Turn off SSL verification', 'ezoic' ),
+				__('Turns off SSL verification. Recommended to Yes. Only disable if experiencing SSL errors.', 'ezoic'),
 			)
 		);
 
 		register_setting(
 			'ezoic_integration_options',
-			'ezoic_integration_options'
+			'ezoic_integration_options',
+			array('default' => $this->default_advanced_options(), 'type' => 'array', 'sanitize_callback' => array($this->form_handler, 'sanitize_advanced_options'))
 		);
-
 	}
 
-	public function is_integrated_callback( $args ) {
-
-		$options = \get_option( 'ezoic_integration_status' );
-
-		$html = '<input type="hidden" id="is_integrated" name="ezoic_integration_status[is_integrated]" value="1" ' . checked( 1,
-				isset( $options['is_integrated'] ) ? $options['is_integrated'] : 0, false ) . '/>';
-
-		$html .= '<div>';
-		if ( $options['is_integrated'] ) {
-			$html .= '<span class="text-success">Active</span>';
-		} else {
-			$html .= '<span class="danger">Inactive</span>';
-		}
-		$html .= '</div>';
-
-		echo $html;
-
-	} // end is_integrated_callback
-
-	public function check_time_callback() {
-
-		$options = \get_option( 'ezoic_integration_status' );
-
-		$html = '<input type="hidden" id="check_time" name="ezoic_integration_status[check_time]" value="' . $options['check_time'] . '"/>';
-		$html .= '<div>' . date( 'm/d/Y H:i:s',
-				$options['check_time'] ) . ' &nbsp; [<a href="?page=' . EZOIC__PLUGIN_SLUG . '&tab=integration_status&recheck=1">recheck</a>]</div>';
-
-		echo $html;
-
-	} // end check_time_callback
-
-
-	public function verify_ssl_callback( $args ) {
-
-		$options = \get_option( 'ezoic_integration_options' );
-
-		$html = '<select id="verify_ssl" name="ezoic_integration_options[verify_ssl]">';
-		$html .= '<option value="1" ' . selected( $options['verify_ssl'], 1, false ) . '>' . __( 'Yes',
-				'ezoic' ) . '</option>';
-		$html .= '<option value="0" ' . selected( $options['verify_ssl'], 0, false ) . '>' . __( 'No',
-				'ezoic' ) . '</option>';
-		$html .= '</select>';
-		$html .= '<label for="verify_ssl">&nbsp;&nbsp;' . $args[0] . '</label>';
-
-		echo $html;
-
-	} // end verify_sscompatible_pluginsl_callback
-
-    public function plugin_compatibility_callback($args) {
-        $html = '';
-
-        // incompatible plugins
-        $incompatiblePlugins = $args[0];
-        if (count($incompatiblePlugins) > 0) {
-            $html .= '<h3>Incompatible plugins detected</h3>';
-            $html .= 'The following plugin(s) must be disabled to utilize Ezoic without issues or conflicts. See Ezoic Recommendations below.<br /><br />';
-            foreach ($incompatiblePlugins as $plugin) {
-                $html .= '<strong>' . $plugin['name'] . ' (' . $plugin['version'] . ') </strong>';
-                $html .= '<br />';
-                $html .= $plugin['message'];
-                $html .= '<br /><br />';
-            }
-            $html .= '<br />';
-        }
-
-        // show compatible plugins that can be replaced by Ezoic product (eg. Site Speed) and display recommendations
-        $compatiblePlugins = $args[1];
-        if (count($compatiblePlugins) > 0) {
-            $pluginString = '';
-            foreach ($compatiblePlugins as $plugin) {
-                $pluginString .= '<strong>'. $plugin['name'] .'</strong><br />';
-                $pluginString .= $plugin['message'] .'<br /><br />';
-            }
-            $html .= '<h3>Ezoic Recommendations</h3>
-                      We recommend using <strong>Ezoic Site Speed Accelerator</strong> for caching and performance improvements.<br />'
-                  .  'The following plugin(s) <i>may or may not</i> be compatible with Ezoic:<br /><br />'
-                  .   $pluginString . '<br />';
-        }
-
-        echo $html;
-    }
-
-	public function display_notice( $options ) {
-
-		$type = '';
-
-		$cacheIndetifier     = new Ezoic_Integration_Cache_Identifier();
-		$this->cacheIdentity = $cacheIndetifier->GetCacheIdentity();
-		$this->cacheType     = $cacheIndetifier->GetCacheType();
-
-		$time_check = current_time( 'timestamp' ) - 21600; // 6 hours
-		if ( $options['is_integrated'] == '' || $options['check_time'] <= $time_check || ( isset( $_GET['recheck'] ) && $_GET['recheck'] ) ) {
-
-			$results = $this->getIntegrationCheckEzoicResponse();
-
-			$update                  = array();
-			$update['is_integrated'] = $results['result'];
-			$update['check_time']    = current_time( 'timestamp' );
-			update_option( 'ezoic_integration_status', $update );
-
-			if ( false === $results['result'] ) {
-
-				if ( ! empty( $results['error'] ) ) {
-					$args = apply_filters(
-						'ezoic_view_arguments',
-						array( 'type' => 'integration_error' ),
-						'ezoic-integration-admin'
-					);
-				} else {
-					$args = apply_filters(
-						'ezoic_view_arguments',
-						array( 'type' => 'not_integrated' ),
-						'ezoic-integration-admin'
-					);
-				}
-
-				foreach ( $args as $key => $val ) {
-					$$key = $val;
-				}
-
-			}
-			$is_integrated = $results['result'];
-
-			$file = EZOIC__PLUGIN_DIR . 'admin/partials/' . 'ezoic-integration-admin-display' . '.php';
-			include( $file );
-
-		} else {
-			$is_integrated = $options['is_integrated'];
-		}
-
-
+	/**
+	 * Delegate JavaScript integration initialization to separate class
+	 */
+	public function initialize_js_integration_settings()
+	{
+		$this->js_integration_settings->initialize_js_integration_settings();
 	}
 
-	private function getIntegrationCheckEzoicResponse() {
-
-		$content  = 'ezoic integration test';
-		$response = $this->requestDataFromEzoic( $content );
-
-		return $response;
-
+	/**
+	 * Handle enabling JavaScript integration
+	 */
+	public function handle_enable_js_integration()
+	{
+		$this->form_handler->handle_enable_js_integration();
 	}
 
-	private function requestDataFromEzoic( $final_content ) {
-
-		$timeout = 5;
-
-		$cache_key = md5( $final_content );
-
-		$request_data = Ezoic_Integration_Request_Utils::GetRequestBaseData();
-
-		$request_params = array(
-			'cache_key'                    => $cache_key,
-			'action'                       => 'get-index-series',
-			'content_url'                  => get_home_url() . '?ezoic_domain_verify=1',
-			'request_headers'              => $request_data["request_headers"],
-			'response_headers'             => $request_data["response_headers"],
-			'http_method'                  => $request_data["http_method"],
-			'ezoic_api_version'            => $request_data["ezoic_api_version"],
-			'ezoic_wp_integration_version' => $request_data["ezoic_wp_plugin_version"],
-			'content'                      => $final_content,
-			'request_type'                 => 'with_content',
-		);
-
-		$ezoic_options = \get_option( 'ezoic_integration_options' );
-
-		if ( $this->cacheType != Ezoic_Cache_Type::NO_CACHE ) {
-
-			$settings = array(
-				CURLOPT_RETURNTRANSFER => 1,
-				CURLOPT_URL            => $request_data["ezoic_request_url"],
-				CURLOPT_TIMEOUT        => $timeout,
-				CURLOPT_FOLLOWLOCATION => true,
-				CURLOPT_HTTPHEADER     => array(
-					'X-Wordpress-Integration: true',
-					'X-Forwarded-For: ' . $request_data["client_ip"],
-					'Content-Type: application/x-www-form-urlencoded',
-					'Expect:',
-				),
-				CURLOPT_POST           => true,
-				CURLOPT_HEADER         => true,
-				CURLOPT_POSTFIELDS     => http_build_query( $request_params ),
-				CURLOPT_USERAGENT      => $_SERVER['HTTP_USER_AGENT'],
-			);
-
-			if ( $ezoic_options['verify_ssl'] == false ) {
-				$settings[ CURLOPT_SSL_VERIFYPEER ] = false;
-				$settings[ CURLOPT_SSL_VERIFYHOST ] = false;
-			}
-
-			$result = Ezoic_Integration_Request_Utils::MakeCurlRequest( $settings );
-
-			if ( ! empty( $result['error'] ) ) {
-				return array( "result" => false, "error" => $result['error'] );
-			}
-
-		} else {
-
-			unset( $request_data["request_headers"]["Content-Length"] );
-			$request_data["request_headers"]['X-Wordpress-Integration'] = 'true';
-
-			$settings = array(
-				'timeout' => $timeout,
-				'body'    => $request_params,
-				'headers' => array(
-					'X-Wordpress-Integration' => 'true',
-					'X-Forwarded-For'         => $request_data["client_ip"],
-					'Expect'                  => ''
-				),
-			);
-
-			if ( $ezoic_options['verify_ssl'] == false ) {
-				$settings['sslverify'] = false;
-			}
-
-			$result = wp_remote_post( $request_data["ezoic_request_url"], $settings );
-
-			if ( is_wp_error( $result ) ) {
-				return array( "result" => false, "error" => $result->get_error_message() );
-			}
-
-		}
-
-		if ( is_array( $result ) && isset( $result['body'] ) ) {
-			$final = $result['body'];
-		} else {
-			$final = $result;
-		}
-
-		return array( "result" => $this->ParsePageContents( $final ) );
-
+	/**
+	 * Handle disabling JavaScript integration
+	 */
+	public function handle_disable_js_integration()
+	{
+		$this->form_handler->handle_disable_js_integration();
 	}
 
-	private function ParsePageContents( $contents ) {
-		if ( strpos( $contents, 'This site is operated by Ezoic and Wordpress Integrated' ) !== false ) {
-			return true;
-		}
-
-		return false;
+	/**
+	 * Sanitize JS integration options
+	 */
+	public function sanitize_js_integration_options($settings)
+	{
+		return $this->form_handler->sanitize_js_integration_options($settings);
 	}
 }

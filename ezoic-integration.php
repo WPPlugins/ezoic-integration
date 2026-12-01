@@ -1,4 +1,5 @@
 <?php
+
 namespace Ezoic_Namespace;
 
 /**
@@ -14,9 +15,11 @@ namespace Ezoic_Namespace;
  * @package           Ezoic_Integration
  *
  * @wordpress-plugin
- * Plugin Name:       Ezoic Integration
- * Description:       Easily integrate with Ezoic using WordPress with this plugin. In order to activate this plugin properly you will need an ezoic account. You can create an account here https://svc.ezoic.com/publisher.php?login
- * Version:           1.3.12
+ * Plugin Name:       Ezoic
+ * Plugin URI:        https://ezoic.com/
+ * Description:       Easily integrate and connect with Ezoic using WordPress. In order to activate this plugin properly you will need an Ezoic account. You can create an account here: https://pubdash.ezoic.com/join
+ * Version:           2.26.0
+ * Requires PHP:      7.4
  * Author:            Ezoic Inc.
  * Author URI:        https://ezoic.com/
  * License:           GPL-2.0+
@@ -35,15 +38,42 @@ if ( ! defined( 'WPINC' ) ) {
  */
 
 if ( ! defined( 'EZOIC_INTEGRATION_VERSION' ) ) {
-	define( 'EZOIC_INTEGRATION_VERSION', '1.3.12' ); // update version in 'class-ezoic-integration-factory.php'.
+	define( 'EZOIC_INTEGRATION_VERSION', '2.26.0' ); // also update version in 'class-ezoic-integration-factory.php'.
 }
-define( 'EZOIC__PLUGIN_NAME', 'Ezoic Integration' );
+define( 'EZOIC__PLUGIN_NAME', 'Ezoic' );
 define( 'EZOIC__PLUGIN_SLUG', dirname( plugin_basename( __FILE__ ) ) );
 define( 'EZOIC__PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EZOIC__PLUGIN_FILE', plugin_basename( __FILE__ ) );
+define( 'EZOIC__PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
 define( 'EZOIC__SITE_NAME', 'Ezoic' );
-define( 'EZOIC__SITE_LOGIN', 'https://svc.ezoic.com/publisher.php?login' );
+define( 'EZOIC__SITE_LOGIN', 'https://login.ezoic.com/' );
+
+define( 'EZOIC_ADSTXT_MANAGER__PLUGIN_NAME', 'Ads.txt Manager' ); // standalone ads.txt manager plugin name
+
+define( 'EZOIC_SA_SCRIPT_URL', '//www.ezojs.com/ezoic/sa.min.js' );
+define( 'EZOIC_CMP_SCRIPT_URL', 'https://cmp.gatekeeperconsent.com/min.js' );
+define( 'EZOIC_GATEKEEPER_SCRIPT_URL', 'https://the.gatekeeperconsent.com/cmp.min.js' );
+define( 'EZOIC_ANALYTICS_SCRIPT_URL', '//ezoicanalytics.com/analytics.js' );
+
+define( 'EZOIC_ADSTXT_MANAGER__SITE', 'https://www.adstxtmanager.com/' );
+define( 'EZOIC_ADSTXT_MANAGER__SITE_LOGIN', 'https://svc.adstxtmanager.com/auth/login' );
+
+if ( ! defined( 'EZOIC_DEBUG' ) ) {
+	define( 'EZOIC_DEBUG', isset( $_GET['ez_wp_debug'] ) && $_GET['ez_wp_debug'] == '1' );
+}
+
+if ( ! defined( 'EZOIC__DISABLE' ) ) {
+	define( 'EZOIC__DISABLE', ( isset( $_GET['ez_wp_force_static'] ) && $_GET['ez_wp_force_static'] == '1' ) || ( isset( $_SERVER['HTTP_USER_AGENT'] ) && $_SERVER['HTTP_USER_AGENT'] === 'EzoicStatic' ) );
+}
+
+if ( ! defined( 'EZOIC__DISABLE_JS' ) ) {
+	define( 'EZOIC__DISABLE_JS', isset( $_GET['ez_js_disable'] ) && $_GET['ez_js_disable'] == '1' );
+}
+
+if ( ! defined( 'EZOIC__DISABLE__FEATURE' ) && isset( $_GET['ez_wp_disable_feature'] ) && is_string( $_GET['ez_wp_disable_feature'] ) ) {
+	define( 'EZOIC__DISABLE__FEATURE', array_filter( explode( ',', $_GET['ez_wp_disable_feature'] ) ) );
+}
 
 /**
  * Current API version.
@@ -94,6 +124,6 @@ function run_ezoic_integration() {
 
 	$ezoic_integration = new Ezoic_Integration();
 	$ezoic_integration->run();
-
 }
+
 run_ezoic_integration();

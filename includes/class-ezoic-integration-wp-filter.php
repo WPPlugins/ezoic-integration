@@ -9,41 +9,61 @@ require_once( dirname(__FILE__) . '/class-ezoic-integration-request-utils.php');
  * @package Ezoic_Namespace
  */
 class Ezoic_Integration_WP_Filter implements iEzoic_Integration_Filter {
-	private $isEzDebug;
+	private $is_ez_debug;
 	private $headers;
 
 	/**
 	 * Initialize the class and set its properties.
 	 *
+	 * @param $headers
+	 * @param $is_ez_debug
+	 *
 	 * @since    1.0.0
-	 * @param      string    $plugin_name       The name of the plugin.
-	 * @param      string    $version    The version of this plugin.
 	 */
-	public function __construct($headers, $isEzDebug) {
+	public function __construct($headers, $is_ez_debug) {
 		$this->headers = $headers;
-		$this->isEzDebug = $isEzDebug;
+		$this->is_ez_debug = $is_ez_debug;
 	}
 
-	public function WeShouldReturnOrig() {
+	public function we_should_return_orig() {
+
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			return true;
+		}
+
+		$ezoic_options = array();
+		if ( function_exists( 'get_option' ) && function_exists( 'wp_cache_get' ) ) {
+			$fetched = \get_option( 'ezoic_integration_options' );
+			if ( is_array( $fetched ) ) {
+				$ezoic_options = $fetched;
+			}
+		}
+
+		$request_method = 'NONE';
+		if ( isset( $_SERVER['REQUEST_METHOD'] ) ) {
+			$request_method = $_SERVER['REQUEST_METHOD'];
+		}
+
 		return is_admin()
-			   || isset($this->headers['x-middleton'])
-			   || isset($this->headers['X-Middleton'])
-		       || $this->isSpecialContentType()
-		       || $this->isSpecialRoute()
-		       || $_SERVER['REQUEST_METHOD'] === 'POST'
-		       || $_SERVER['REQUEST_METHOD'] === 'PUT'
-		       || $_SERVER['REQUEST_METHOD'] === 'DELETE'
-		       || $this->isEzDebug
+		       || ( isset( $ezoic_options['disable_wp_integration'] ) && $ezoic_options['disable_wp_integration'] == true )
+		       || isset( $this->headers['x-middleton'] )
+		       || isset( $this->headers['X-Middleton'] )
+		       || $this->is_special_content_type()
+		       || $this->is_special_route()
+		       || $request_method === 'POST'
+		       || $request_method === 'PUT'
+		       || $request_method === 'DELETE'
+		       || $this->is_ez_debug
 		       || $GLOBALS['EZOIC_CALL_COUNT'] > 1;
 	}
 
-	private function isSpecialContentType() {
+	private function is_special_content_type() {
 		if(isset($this->headers['Accept']) ) {
-			$contentType = $this->headers['Accept'];
+			$content_type = $this->headers['Accept'];
 
-			if( is_array($contentType) ) {
-				foreach( $contentType as $name => $value ) {
-					if( $value == "application/json" ) {
+			if ( is_array( $content_type ) ) {
+				foreach ( $content_type as $name => $value ) {
+					if ( in_array( $value, array( "application/json", "application/javascript", "text/javascript" ) ) ) {
 						return true;
 					}
 				}
@@ -51,57 +71,57 @@ class Ezoic_Integration_WP_Filter implements iEzoic_Integration_Filter {
 		}
 
 		$resp_headers = headers_list();
-		$resp_headers = Ezoic_Integration_Request_Utils::ParseResponseHeaders($resp_headers);
-		$headerResponse = $this->handleContentTypeHeader($resp_headers);
-		if($headerResponse === true) {
-			return $headerResponse;
+		$resp_headers = Ezoic_Integration_Request_Utils::parse_response_headers( $resp_headers );
+		$header_response = $this->handle_content_type_header( $resp_headers );
+		if( $header_response === true ) {
+			return $header_response;
 		}
 
-		$headerResponse = $this->isFileTransfer($resp_headers);
+		$header_response = $this->is_file_transfer( $resp_headers );
 
-		return $headerResponse;
+		return $header_response;
 	}
 
-	private function handleContentTypeHeader($responseHeaders) {
-		$headerText = "";
-		if(isset($responseHeaders["Content-type"])) {
-			$headerText = "Content-type";
-		} else if (isset($responseHeaders["Content-Type"])) {
-			$headerText = "Content-Type";
-		} else if (isset($responseHeaders["content-type"])) {
-			$headerText = "content-type";
+	private function handle_content_type_header($response_headers) {
+		$header_text = "";
+		if(isset($response_headers["Content-type"])) {
+			$header_text = "Content-type";
+		} else if (isset($response_headers["Content-Type"])) {
+			$header_text = "Content-Type";
+		} else if (isset($response_headers["content-type"])) {
+			$header_text = "content-type";
 		}
 
-		if($headerText == "") {
+		if($header_text == "") {
 			return false;
 		}
 
-		$contentType = $responseHeaders[$headerText];
-		$parsedHeader = explode(";", $contentType);
-		if( trim($parsedHeader[0]) != "text/html" ) {
+		$content_type = $response_headers[$header_text];
+		$parsed_header = explode(";", $content_type);
+		if( trim($parsed_header[0]) != "text/html" ) {
 			return true;
 		}
 
 		return false;
 	}
 
-	private function isFileTransfer($responseHeaders) {
-		$headerText = "";
-		if(isset($responseHeaders["Content-Description"])) {
-			$headerText = "Content-Description";
-		} else if (isset($responseHeaders["Content-description"])) {
-			$headerText = "Content-description";
-		} else if (isset($responseHeaders["content-description"])) {
-			$headerText = "content-description";
+	private function is_file_transfer($response_headers) {
+		$header_text = "";
+		if(isset($response_headers["Content-Description"])) {
+			$header_text = "Content-Description";
+		} else if (isset($response_headers["Content-description"])) {
+			$header_text = "Content-description";
+		} else if (isset($response_headers["content-description"])) {
+			$header_text = "content-description";
 		}
 
-		if($headerText == "") {
+		if($header_text == "") {
 			return false;
 		}
 
-		$contentType = $responseHeaders[$headerText];
-		$parsedHeader = explode(";", $contentType);
-		if( trim($parsedHeader[0]) == "File Transfer" ) {
+		$content_type = $response_headers[$header_text];
+		$parsed_header = explode(";", $content_type);
+		if( trim($parsed_header[0]) == "File Transfer" ) {
 			return true;
 		}
 
@@ -109,7 +129,7 @@ class Ezoic_Integration_WP_Filter implements iEzoic_Integration_Filter {
 	}
 
 
-	private function isSpecialRoute() {
+	private function is_special_route() {
 		global $wp;
 
 		// relative current URI:
@@ -132,7 +152,7 @@ class Ezoic_Integration_WP_Filter implements iEzoic_Integration_Filter {
 		}
 
 		/*if( preg_match('/(.*wp-content.*)/', $current_url) ) {
-			return true;
+		return true;
 		}*/
 
 		if ( preg_match('/(.*wp-json.*)/', $current_url) ) {
@@ -140,6 +160,10 @@ class Ezoic_Integration_WP_Filter implements iEzoic_Integration_Filter {
 		}
 
 		if ( preg_match('/sitemap(.*)\.xml/', $current_url) ) {
+			return true;
+		}
+
+		if ( preg_match('/\/ads\.txt/', $current_url) ) {
 			return true;
 		}
 

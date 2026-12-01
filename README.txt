@@ -1,182 +1,188 @@
-=== Plugin Name ===
+=== Ezoic ===
 Contributors: ezoic
-Donate link: https://ezoic.com/
-Tags: optimization, ezoic
-Requires at least: 4.3
-Tested up to: 5.3.2
-Stable tag: 4.3
+Author URI: https://ezoic.com/
+Plugin URL: https://wordpress.org/plugins/ezoic-integration/
+Tags: ezoic, ads, monetization, ads.txt, revenue, optimization, ad testing, saas, analytics, video
+Requires at least: 5.3
+Tested up to: 7.1
+Requires PHP: 7.4
+Stable tag: trunk
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Ezoic plugin provides a simple and intuitive way to integrate with the entire Ezoic system.
+Ezoic plugin provides a simple and intuitive way to integrate and connect with the entire Ezoic technology platform for ad optimization and revenue growth.
 
 == Description ==
 
-Ezoic plugin is a simple way to integrate your site with the Ezoic platform.
+The Ezoic plugin provides WordPress publishers with essential features for integrating with the Ezoic ad optimization platform. This includes:
 
-Ezoic is a platform designed to help publishers improve every visitor session by delivering a smarter combination of ad placements, layouts, and content to users as they land on their website.
+* **Insert Ezoic's JavaScript code directly via plugin for seamless integration and setup**
+* **Automatically insert and manage Ezoic ad placeholders**
+* **Advanced ad testing and multivariate optimization capabilities**
+* **Real-time revenue tracking and performance analytics**
+* **Identifies and alerts for conflicting plugins or WordPress theme settings**
+* **Create, manage, and validate your ads.txt file effortlessly**
 
-Ezoic is used by everyone from independent website owners to major brands. It works with any CMS, host, or configuration.
+Ezoic is an AI-driven platform that helps publishers maximize ad revenue through intelligent automation and optimization. Using advanced machine learning, Ezoic tests and adapts ad combinations, sizes, and placements in real time to deliver the highest-earning experience for each unique visitor. The platform simplifies monetization by automating decisions that enhance user experience and increase earnings.
 
-For more information on the Ezoic platform and how we can optimize your sites, visit us at [https://www.ezoic.com/](https://www.ezoic.com/)
+**Key Benefits:**
+- Boost ad revenue with AI-powered testing and optimization
+- Protect and improve user experience through adaptive ad delivery
+- Tap into premium advertiser demand and exclusive networks
+- Gain insights with comprehensive analytics and reporting tools
+- Maintain full control over ad settings and customization
+
+Ezoic serves publishers of all sizes, from individual bloggers to major media companies, helping them maximize their advertising revenue while maintaining a positive user experience.
+
+For more information about Ezoic and to get started, visit [https://www.ezoic.com/](https://www.ezoic.com/).
 
 == Installation ==
 
-1. Download the ezoic plugin from the wordpress plugin directory.
-2. Create an account with ezoic [here](https://svc.ezoic.com/join.php).
-3. Once you have created an account with ezoic you can activate the ezoic plugin. This will still only serve your original site and not affect anything about your sites content or ads.
-4. Once you are integrated you can now add ezoic ad placeholders around your site. You will need to install the ezoic chrome extension in order to add placeholders dynamically, otherwise you will need to manually add the placeholders. We have a tutorial on how [here](https://support.ezoic.com/hc/en-us/articles/115002319872-Placeholder-Guide).
-We also have a video tutorial on how to wrap your ads
-[youtube https://www.youtube.com/watch?v=Z2VZR6--nWU]
-As well as a tutorial on how to use our chrome extension
-[youtube https://www.youtube.com/watch?v=I1OVnZ01-1M]
-5. Once your placeholders are set you can now activate the ezoic ad tester application inside the ezoic dashboard. Ezoic will then start placing ads on your site and dynamically optimize your site for increased revenue and user experience.
+The plugin can be installed by downloading it from the WordPress plugin repository or by searching directly in the plugin directory from your WordPress admin dashboard.
 
+**Getting Started with Ezoic:**
+
+1. **Sign Up:** Create your free account at [https://www.ezoic.com](https://www.ezoic.com)
+2. **Add Your Site:** Register your website domain inside your Ezoic dashboard
+3. **Install the Plugin:** Download and activate the Ezoic WordPress plugin
+4. **Configure Integration:** Complete a quick setup to automatically insert Ezoic's JavaScript code into your site
+5. **Configure Ad Placements:** Ezoic automatically adds a recommended set of intelligent ad placeholders. You can optionally adjust where they appear using the plugin's ad placement tools.
+
+---
+
+= Setting up Ad Placements: =
+
+Ezoic's WordPress plugin allows you to easily set up and manage ad placements using our intelligent placeholder system with advanced customization options.
+
+**Plugin Configuration Options:**
+
+* **Content Tag Configuration:** Configure HTML tags used to identify content blocks for ad placement
+* **Paragraph & Excerpt Tags:** Customize which HTML elements contain your content for optimal ad insertion
+* **Widget Placement:** Configure WordPress sidebar integration for widget-based ad placement
+* **Parent Element Filters:** Exclude ad insertion from specific content areas (tables, navigation, etc.)
+* **Content Quality Filters:** Set minimum content requirements for ad insertion
+* **User Targeting:** Control which user roles see ads on your site
+* **URL Exclusions:** Specify pages or sections where ads should not be displayed
+
+To preview the "Reserve space for top ad placeholders" option before turning it
+on, add `?ez_reserve_placeholders=1` to a page URL. This temporarily reserves
+space for supported top ad placeholders on that page.
+
+The following guide will walk you through the complete setup process:
+[https://support.ezoic.com/kb/article/setting-up-ezoic-placeholders-with-the-ezoic-wordpress-plugin](https://support.ezoic.com/kb/article/setting-up-ezoic-placeholders-with-the-ezoic-wordpress-plugin)
+
+---
+
+= Ad Revenue Optimization: =
+
+Ezoic's platform automatically tests different ad configurations to maximize your revenue:
+
+* **AI-Powered Testing:** Machine learning algorithms test thousands of ad combinations
+* **Real-Time Optimization:** Continuous optimization based on user behavior and performance
+* **Premium Demand:** Access to high-paying advertisers through Google Ad Exchange and other premium sources
+* **Mobile Optimization:** Specialized testing for mobile devices and responsive design
+
+Learn more about Ezoic's ad optimization technology: [https://www.ezoic.com/ezoic-ads](https://www.ezoic.com/ezoic-ads)
+
+**Additional Revenue Opportunities:**
+- Video monetization with optimized players: [https://www.ezoic.com/video](https://www.ezoic.com/video)
+- Newsletter monetization for email campaigns: [https://www.ezoic.com/newsletters](https://www.ezoic.com/newsletters)
+- User identity solutions for better targeting: [https://www.ezoic.com/ezid](https://www.ezoic.com/ezid)
+
+---
+
+= Ads.txt Management: =
+
+The plugin includes built-in ads.txt management to ensure proper ad serving authorization:
+
+* Automatic ads.txt generation and updates
+* Validation of ads.txt entries
+* Seamless integration with your existing ads.txt file
 
 == Frequently Asked Questions ==
 
-== Screenshots ==
+= Do I need an Ezoic account to use this plugin? =
+Yes, you need a free Ezoic account to use the plugin's features.
+
+= Is the plugin free to use? =
+Yes, the plugin is free. Ezoic's platform is also free to join.
+
+= Will this plugin slow down my website? =
+No, the plugin is designed to be lightweight and won't impact your site's performance.
+
+= Can I control which ads appear on my site? =
+Yes, you have full control over ad categories and can block specific ads. The plugin also provides user targeting, URL exclusions, and content filters for precise ad placement control.
 
 == Changelog ==
+= 2.26.0 =
+* Sites using the WordPress integration now move to JavaScript integration automatically on update
+* Security fixes
+* Bug fixes and stability improvements
 
+= 2.25.13 =
+* Security fixes
+* Ad placement enhancements
+* Bug fixes and stability improvements
 
-= 1.0.0 =
-* Initial version 1.0 release of Ezoic Plugin.
+= 2.25.12 =
+* Ad placement enhancements
+* Bug fixes and stability improvements
 
-= 1.0.1 =
-* Increase compatibility with other wordpress plugins and templates
-* Minor fixes to special routes and cookie handling
+= 2.25.11 =
+* Bug fixes and stability improvements
 
-= 1.0.2 =
-* Modify output buffer access to improve reliability
-* Add debug parameters
+= 2.25.10 =
+* Bug fixes and stability improvements
 
-= 1.0.6 =
-* Handle cookie arrays
+= 2.25.9 =
+* Security fixes
+* Bug fixes and stability improvements
 
-= 1.0.8 =
-* refactor all code
-* handle request and response headers in more robust manner
+= 2.25.8 =
+* Security fixes
+* Ad placement enhancements
+* Bug fixes and stability improvements
 
-= 1.0.9 =
-* reduce timeout to 5 seconds
+= 2.25.7 =
+* Ad placement enhancements
 
-= 1.0.10 =
-* correct headers sent to ezoic
+= 2.25.6 =
+* Security fixes
+* Bug fixes and stability improvements
 
-= 1.0.11 =
-* return base content when receive non 200 from ezoic
+= 2.25.5 =
+* Improve JavaScript integration load performance
 
-= 1.0.12 =
-* handle wp error case and bad response code case differently
+= 2.25.4 =
+* Bug fixes and stability improvements
 
-= 1.0.13 =
-* handle specific routes for integration
+= 2.25.3 =
+* Bug fixes and stability improvements
 
-= 1.0.14 =
-* fix issues with sites hosted on wordpress.com and pressable.net
+= 2.25.2 =
+* Security fixes
+* Bug fixes and stability improvements
 
-= 1.0.15 =
-* Add defensive checks for headers and existing functions
+= 2.25.1 =
+* Compatibility with WordPress 7.1
+* Bug fixes and stability improvements
 
-= 1.0.16 =
-* Add more defensive measures for non-array headers
+= 2.25.0 =
+* Require PHP 7.4 or newer
+* Improve compatibility with WP Rocket
+* Bug fixes and stability improvements
 
-= 1.0.17 =
-* Proper support for Ezoic endpoint content types
-* Add Ezoic Login plugin link
+= 2.24.0 =
+* New option to replace sidebar ad placeholders with scroll rail ads (JavaScript integration)
 
-= 1.1.0 =
-* Add support for WP Super Cache and W3 Total Cache systems
+= 2.23.1 =
+* Security fixes.
 
-= 1.1.1 =
-* Add support for WP Rocket Cache
+= 2.23.0 =
+* Added scroll rail ad support: enable scroll rails on elements matched by configured CSS classes or IDs (JavaScript integration)
 
-= 1.1.3 =
-* Plugin sync updates; Misc bug fixes
+= 2.22.11 =
+* Bug fixes and stability improvements
 
-= 1.1.4 =
-* Handle case where db access does not exist
-
-= 1.1.5 =
-* Fix for internal endpoints
-
-= 1.1.6 =
-* HTTPS support for endpoints
-
-= 1.1.7 =
-* Fix for wp-json endpoint
-* Misc header fixes/updates
-
-= 1.1.8 =
-* Do not modify certain headers
-
-= 1.1.9 =
-* Fix handling certain content types
-
-= 1.2.0 =
-* Settings page implementation
-
-= 1.2.1 =
-* Bug fixes
-
-= 1.2.2 =
-* Content-Type check fix; Current URL bug fix
-
-= 1.2.3 =
-* Update for new Wordpress Version
-
-= 1.2.4 =
-* Minor URL protocol fix
-* Fix for XML content
-
-= 1.2.5 =
-* branch fix
-
-= 1.2.7 =
-* Fix determining schema
-
-= 1.2.8 =
-* Fix check for double dipping
-
-= 1.2.9 =
-* Minor bug fix
-
-= 1.2.10 =
-* Fix possible issue with headers
-
-= 1.3.1 =
-* Fix handling different status codes
-
-= 1.3.2 =
-* Fix for internal debugging tool
-
-= 1.3.3 =
-* Add new internal tool
-
-= 1.3.4 =
-* Bug Fixes for endpoints
-
-= 1.3.5 =
-* Fix stripped ending slash in url path
-
-= 1.3.6 =
-* Fix referer header for internal endpoints
-
-= 1.3.7 =
-* Fix for get_option function not exists
-
-= 1.3.8 =
-* Display plugin compatibilities
-
-= 1.3.9 =
-* Bug fixes
-
-= 1.3.10 =
-* Minor Bug fixes
-
-= 1.3.11 =
-* Minor message changes
-
-= 1.3.12 =
-* Improve compatibility detection
+= 2.22.10 =
+* Add more flexible ad space reservation controls for custom ad layouts

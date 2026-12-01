@@ -2,5 +2,5 @@
 namespace Ezoic_Namespace;
 
 interface iEzoic_Integration_Content_Collector {
-    public function GetOrigContent();
+    public function get_orig_content();
 }

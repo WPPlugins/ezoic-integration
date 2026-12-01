@@ -1,4 +1,5 @@
 <?php
+
 namespace Ezoic_Namespace;
 
 /**
@@ -13,6 +14,7 @@ namespace Ezoic_Namespace;
 require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-ezoic-integration-wp-endpoints.php';
 require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-ezoic-integration-cache-identifier.php';
 require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-ezoic-integration-compatibility-check.php';
+
 /**
  * Fired during plugin activation.
  *
@@ -32,79 +34,91 @@ class Ezoic_Integration_Activator {
 	 * @since    1.0.0
 	 */
 	public static function activate() {
-
 		// check plugin compatibility
-		self::checkCompatibility();
+		self::check_compatibility();
 
-		//Create endpoints db table
-		$ez_endpoints  = new Ezoic_Integration_WP_Endpoints();
-		$sql = $ez_endpoints->GetTableCreateStatement();
-		$current_version = $ez_endpoints->GetTableVersion();
-		$installed_version = \get_option('ezoic_db_option');
+		// Trigger to indicate initial activation
+		\add_option( 'activated_plugin', 'ezoic_integration' );
 
-		if( $installed_version !== $current_version ) {
+		// Add option to disable ad features, for now
+		\add_option( 'ez_ad_integration_enabled', 'false' );
+
+		// Create endpoints db table
+		$ez_endpoints      = new Ezoic_Integration_WP_Endpoints();
+		$sql               = $ez_endpoints->get_table_create_statement();
+		$current_version   = $ez_endpoints->get_table_version();
+		$installed_version = \get_option( 'ezoic_db_version' );
+		if ( $installed_version === false ) {
+			$installed_version = \get_option( 'ezoic_db_option' );
+		}
+
+		if ( $installed_version !== $current_version ) {
 			require_once( ABSPATH . 'wp-admin/includes/upgrade.php' );
 			dbDelta( $sql );
-			update_option('ezoic_db_version', $current_version);
+			update_option( 'ezoic_db_version', $current_version );
+			delete_option( 'ezoic_db_option' );
 		}
 
-		//Lets figure out if any caching is going on
-		$cacheIndetifier = new Ezoic_Integration_Cache_Identifier();
+		// Let's figure out if any caching is going on
+		$cache_identifier = new Ezoic_Integration_Cache_Identifier();
 
-		//Lets determine what kind of caching is going on
-		if( $cacheIndetifier->GetCacheType() == Ezoic_Cache_Type::HTACCESS_CACHE ) {
+		// Let's determine what kind of caching is going on
+		if ( $cache_identifier->get_cache_type() == Ezoic_Cache_Type::HTACCESS_CACHE ) {
 			//modify htaccess files
-			$cacheIndetifier->GenerateHTACCESSFile();
+			$cache_identifier->generate_htaccess_file();
 			//modify php files
-			$cacheIndetifier->ModifyAdvancedCache();
-		} elseif ( $cacheIndetifier->GetCacheType() == Ezoic_Cache_Type::PHP_CACHE ) {
+			$cache_identifier->modify_advanced_cache();
+		} elseif ( $cache_identifier->get_cache_type() == Ezoic_Cache_Type::PHP_CACHE ) {
 			//modify htaccess files
-			$cacheIndetifier->GenerateHTACCESSFile();
+			$cache_identifier->generate_htaccess_file();
 			//modify php files
-			$cacheIndetifier->ModifyAdvancedCache();
+			$cache_identifier->modify_advanced_cache();
 		}
 
-		//Generate our config so we know where our possible HTACCESS files will be located
-		$cacheIndetifier->GenerateConfig();
+		// Generate our config so we know where our possible HTACCESS files will be located
+		$cache_identifier->generate_config();
 
+		// clear any plugin caches
+		set_transient( 'ezoic_clear_caches', true );
+
+		do_action( 'ez_activate' );
 	}
 
 	/**
 	 * Check plugin compatibility
 	 */
-	private static function checkCompatibility() {
+	private static function check_compatibility() {
 
-		// Check if running on WPEngine (not supported)
-		if ( function_exists( 'is_wpe' ) ) {
-			if ( is_wpe() ) {
+		// Check for incompatible plugins with Ezoic
+		$incompatible_plugins = Ezoic_Integration_Compatibility_Check::get_active_incompatible_plugins( true );
+		if ( count( $incompatible_plugins ) > 0 ) {
+			$plugin_string = '';
+			foreach ( $incompatible_plugins as $plugin ) {
+				$plugin_string .= '<strong>' . $plugin['name'] . ' (' . $plugin['version'] . ') </strong><br />';
+				$plugin_string .= $plugin['message'] . '';
+
+				$deactivate_link = Ezoic_Integration_Compatibility_Check::plugin_action_url( $plugin['filename'] );
+				$plugin_string   .= '<p><a class="button button-primary" href="' . $deactivate_link . '">Deactivate Plugin</a></p>';
+
+				$plugin_string .= '<br /><br />';
+			}
+
+			if ( $plugin_string != '' ) {
 				deactivate_plugins( EZOIC__PLUGIN_FILE );
-				wp_die( 'Unfortunately, the <strong>' . EZOIC__PLUGIN_NAME . ' plugin</strong> is not compatible with <strong>WPEngine</strong> and cannot be activated!<br />
-                        <a href="' . EZOIC__SITE_LOGIN . '" target="_blank">Click here to explore other integration options</a>.
-                        <br /><br /><br /><a href="' . get_admin_url( null, 'plugins.php' ) . '">&#171; Back to the WordPress Plugins page</a>' );
 
+				$title   = 'Incompatible Plugins Detected!';
+				$message = '<h3>Incompatible Plugins Detected!</h3>';
+				$message .= 'The following plugins are not compatible with ' . EZOIC__PLUGIN_NAME . ':<br /><br /><br />
+                       ' . $plugin_string;
+
+				$message .= '<strong>Please deactivate the incompatible plugins, and reactivate the ' . EZOIC__PLUGIN_NAME . ' plugin.</strong><br/><br/>For more information, please visit <a href="https://www.ezoic.com/compatibility" target="_blank">https://www.ezoic.com/compatibility</a>.';
+
+				$args = array(
+					'back_link' => true,
+				);
+
+				wp_die( $message, $title, $args );
 			}
 		}
-
-        // Check for incompatible plugins with Ezoic
-		$incompatible_plugins = Ezoic_Integration_Compatibility_Check::getActiveIncompatiblePlugins();
-		if (count($incompatible_plugins) > 0) {
-            $pluginString = '';
-		    foreach ($incompatible_plugins as $plugin) {
-		        // don't wp_die() on detection of Wordfence plugins
-                if ($plugin['name'] != 'Wordfence Security' && $plugin['name'] != 'Wordfence Login Security' && $plugin['name'] != 'Wordfence Assistant') {
-                    $pluginString .= '<strong>'. $plugin['name'] . ' (' . $plugin['version'] . ') </strong><br />';
-                    $pluginString .= $plugin['message'] . '<br /><br />';
-                }
-            }
-
-		    if ($pluginString != '') {
-                deactivate_plugins(EZOIC__PLUGIN_FILE);
-                $message = '<strong>Incompatible Plugins Detected!</strong><br /><br />
-                        The following plugins are not compatible with ' . EZOIC__PLUGIN_NAME . ':<br /><br />
-                       ' . $pluginString . '<br/ >
-                        For more information, please visit <a href="https://www.ezoic.com/compatibility" target="_blank">https://www.ezoic.com/compatibility</a>.';
-                wp_die($message);
-            }
-        }
-    }
+	}
 }
